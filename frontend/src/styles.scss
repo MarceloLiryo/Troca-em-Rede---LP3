@@ -1,1 +1,71 @@
-/* Estilos globais da aplicação. */
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        theme-type: light,
+        primary: mat.$green-palette,
+      ),
+      typography: 'DM Sans Variable',
+      density: 0,
+    )
+  );
+
+  --fundo: #f6f4ec;
+  --superficie: #fffcf5;
+  --borda: #d9ddce;
+  --verde-escuro: #253d30;
+  --texto-secundario: #4b5549;
+  --dourado: #f2c77a;
+  --fonte-titulo: 'Instrument Serif', Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--verde-escuro);
+  font-family: 'DM Sans Variable', Arial, sans-serif;
+}
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+:where(a, button):focus-visible {
+  outline: 2px solid var(--verde-escuro);
+  outline-offset: 3px;
+}
+
+.largura-conteudo {
+  width: min(calc(100% - clamp(2rem, 7vw, 6rem)), 74rem);
+  margin-inline: auto;
+}
+
+.rodape {
+  margin-block-start: auto;
+  border-block-start: 1px solid var(--borda);
+  color: var(--texto-secundario);
+  font-size: 0.875rem;
+
+  .largura-conteudo {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.375rem 1rem;
+    padding-block: 1.125rem;
+  }
+
+  span:first-child {
+    color: var(--verde-escuro);
+    font-weight: 700;
+  }
+}

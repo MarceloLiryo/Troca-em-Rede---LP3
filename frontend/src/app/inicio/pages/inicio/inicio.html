@@ -1,0 +1,65 @@
+<main class="largura-conteudo">
+  <section class="apresentacao" aria-labelledby="titulo-inicial">
+    <div class="apresentacao-texto">
+      <h1 id="titulo-inicial"><span>Troque o que você tem</span><em>pelo que precisa.</em></h1>
+      <p>Encontre itens de outras pessoas e ofereça algo seu em troca.</p>
+      <a matButton="filled" class="acao-principal" routerLink="/" fragment="categorias">
+        Ver categorias
+        <mat-icon iconPositionEnd fontSet="material-icons-outlined" aria-hidden="true">
+          arrow_downward
+        </mat-icon>
+      </a>
+    </div>
+
+    <img
+      class="apresentacao-foto"
+      src="imagens/objetos-para-troca.webp"
+      alt="Mochila, câmera, livros e fones de ouvido sobre uma mesa."
+      width="1200"
+      height="800"
+      fetchpriority="high"
+    />
+  </section>
+
+  <section id="categorias" class="categorias" aria-labelledby="titulo-categorias">
+    <h2 id="titulo-categorias">Explore por categoria</h2>
+
+    @if (estadoCategorias$ | async; as estado) {
+      @switch (estado.tipo) {
+        @case ('carregando') {
+          <div class="estado" role="status">
+            <mat-spinner diameter="24" aria-hidden="true" />
+            <span>Carregando categorias…</span>
+          </div>
+        }
+        @case ('erro') {
+          <mat-card appearance="outlined" class="estado estado-erro">
+            <p role="alert">Não foi possível carregar as categorias. Tente novamente.</p>
+            <button mat-button type="button" (click)="recarregarCategorias()">
+              Tentar novamente
+            </button>
+          </mat-card>
+        }
+        @case ('sucesso') {
+          <ul class="lista-categorias" role="list">
+            @for (categoria of estado.categorias; track categoria.id) {
+              <li>
+                <mat-card appearance="outlined" class="cartao-categoria">
+                  <span class="icone-categoria">
+                    <mat-icon fontSet="material-icons-outlined" aria-hidden="true">
+                      {{ icones[categoria.codigo] ?? 'category' }}
+                    </mat-icon>
+                  </span>
+                  <h3>{{ categoria.nome }}</h3>
+                  <p>{{ categoria.descricao }}</p>
+                </mat-card>
+              </li>
+            } @empty {
+              <li class="estado" role="status">Nenhuma categoria cadastrada.</li>
+            }
+          </ul>
+        }
+      }
+    }
+  </section>
+</main>

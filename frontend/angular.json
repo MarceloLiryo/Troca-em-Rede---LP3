@@ -52,6 +52,10 @@
               }
             ],
             "styles": [
+              "node_modules/@fontsource-variable/dm-sans/index.css",
+              "node_modules/@fontsource/instrument-serif/latin-400.css",
+              "node_modules/@fontsource/instrument-serif/latin-400-italic.css",
+              "node_modules/material-icons/iconfont/outlined.css",
               "src/styles.scss"
             ]
           },

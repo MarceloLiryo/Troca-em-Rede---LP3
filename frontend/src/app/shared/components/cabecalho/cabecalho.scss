@@ -1,0 +1,71 @@
+@use '@angular/material' as mat;
+
+:host {
+  position: sticky;
+  z-index: 10;
+  inset-block-start: 0;
+}
+
+.cabecalho {
+  background: var(--superficie);
+  border-block-end: 1px solid var(--borda);
+}
+
+.conteudo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1rem;
+  min-height: 4.5rem;
+  padding-block: 0.5rem;
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--verde-escuro);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.simbolo {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: 0.625rem;
+  background: var(--verde-escuro);
+  color: var(--superficie);
+}
+
+.menu {
+  display: flex;
+  flex-wrap: wrap;
+
+  @include mat.button-overrides(
+    (
+      text-label-text-color: var(--verde-escuro),
+    )
+  );
+}
+
+@media (max-width: 29rem) {
+  .conteudo {
+    column-gap: 0.25rem;
+  }
+
+  .marca {
+    font-size: 1rem;
+  }
+
+  .menu {
+    @include mat.button-overrides(
+      (
+        text-horizontal-padding: 0.5rem,
+      )
+    );
+  }
+}
