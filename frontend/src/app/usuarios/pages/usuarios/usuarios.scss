@@ -1,0 +1,27 @@
+.usuarios {
+  padding-block: clamp(2rem, 5vw, 4rem);
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1.5rem;
+}
+
+h1 {
+  margin: 0;
+  font: 400 clamp(2.75rem, 6vw, 4rem)/1 var(--fonte-titulo);
+}
+
+.estado {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.erro {
+  color: var(--mat-sys-error);
+}

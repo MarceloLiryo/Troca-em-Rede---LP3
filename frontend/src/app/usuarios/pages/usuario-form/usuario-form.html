@@ -1,0 +1,91 @@
+<main class="largura-conteudo pagina-form">
+  <a mat-button routerLink="/usuarios">Voltar para usuários</a>
+  <h1>{{ editando() ? 'Editar usuário' : 'Novo usuário' }}</h1>
+
+  @if (carregando()) {
+    <div class="estado" role="status">
+      <mat-spinner diameter="24" aria-hidden="true" />
+      <span>Carregando usuário…</span>
+    </div>
+  } @else if (erroCarga()) {
+    <p class="erro" role="alert">{{ erroCarga() }}</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="salvar()" class="formulario">
+      <mat-form-field appearance="outline">
+        <mat-label>Nome</mat-label>
+        <input
+          matInput
+          formControlName="nome"
+          autocomplete="name"
+          maxlength="100"
+          [readOnly]="salvando()"
+          required
+        />
+        <mat-error>Informe o nome.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>E-mail</mat-label>
+        <input
+          matInput
+          formControlName="email"
+          type="email"
+          autocomplete="email"
+          maxlength="254"
+          [readOnly]="salvando()"
+          required
+        />
+        <mat-error>{{
+          form.controls.email.hasError('required')
+            ? 'Informe o e-mail.'
+            : 'Informe um e-mail válido.'
+        }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Cidade</mat-label>
+        <input
+          matInput
+          formControlName="cidade"
+          autocomplete="address-level2"
+          maxlength="100"
+          [readOnly]="salvando()"
+          required
+        />
+        <mat-error>Informe a cidade.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Telefone</mat-label>
+        <input
+          matInput
+          formControlName="telefone"
+          type="tel"
+          autocomplete="tel"
+          maxlength="30"
+          [readOnly]="salvando()"
+          required
+        />
+        <mat-error>{{
+          form.controls.telefone.hasError('required')
+            ? 'Informe o telefone.'
+            : 'Informe um telefone válido.'
+        }}</mat-error>
+      </mat-form-field>
+
+      @if (erroSalvar()) {
+        <p class="erro" role="alert">{{ erroSalvar() }}</p>
+      }
+
+      <div class="acoes">
+        <a mat-button routerLink="/usuarios">Cancelar</a>
+        <button matButton="filled" type="submit" [disabled]="form.invalid || salvando()">
+          {{ salvando() ? 'Salvando…' : 'Salvar' }}
+        </button>
+        @if (salvando()) {
+          <mat-spinner diameter="22" aria-label="Salvando usuário" />
+        }
+      </div>
+    </form>
+  }
+</main>

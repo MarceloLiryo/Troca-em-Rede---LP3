@@ -1,0 +1,91 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { RouterLink } from '@angular/router';
+import { filter, finalize, switchMap, tap } from 'rxjs';
+
+import { Confirmacao, DadosConfirmacao } from '../../../shared/components/confirmacao/confirmacao';
+import { mensagemErroDaApi } from '../../../shared/http/mensagem-erro';
+import { UsuariosLista } from '../../components/usuarios-lista/usuarios-lista';
+import { Usuario } from '../../models/usuario';
+import { UsuarioService } from '../../services/usuario-service';
+
+@Component({
+  selector: 'app-usuarios',
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    MatDialogModule,
+    MatProgressSpinnerModule,
+    MatSnackBarModule,
+    UsuariosLista,
+  ],
+  templateUrl: './usuarios.html',
+  styleUrl: './usuarios.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Usuarios {
+  private readonly service = inject(UsuarioService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly dialog = inject(MatDialog);
+  private readonly snackBar = inject(MatSnackBar);
+
+  protected readonly usuarios = signal<Usuario[]>([]);
+  protected readonly carregando = signal(false);
+  protected readonly excluindo = signal(false);
+  protected readonly erroLista = signal('');
+  protected readonly erroExclusao = signal('');
+
+  constructor() {
+    this.carregar();
+  }
+
+  protected carregar(): void {
+    this.carregando.set(true);
+    this.erroLista.set('');
+    this.service
+      .listar()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.carregando.set(false)),
+      )
+      .subscribe({
+        next: (usuarios) => this.usuarios.set(usuarios),
+        error: (erro: unknown) =>
+          this.erroLista.set(mensagemErroDaApi(erro, 'Não foi possível carregar os usuários.')),
+      });
+  }
+
+  protected confirmarExclusao(usuario: Usuario): void {
+    this.erroExclusao.set('');
+    this.dialog
+      .open<Confirmacao, DadosConfirmacao, boolean>(Confirmacao, {
+        data: {
+          titulo: 'Excluir usuário?',
+          mensagem: `Você deseja excluir ${usuario.nome}?`,
+          acao: 'Excluir usuário',
+        },
+        width: '26rem',
+        autoFocus: 'first-tabbable',
+      })
+      .afterClosed()
+      .pipe(
+        filter((confirmado) => confirmado === true),
+        tap(() => this.excluindo.set(true)),
+        switchMap(() => this.service.excluir(usuario.id)),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.excluindo.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          this.snackBar.open('Usuário excluído.', 'Fechar', { duration: 4000 });
+          this.carregar();
+        },
+        error: (erro: unknown) =>
+          this.erroExclusao.set(mensagemErroDaApi(erro, 'Não foi possível excluir o usuário.')),
+      });
+  }
+}

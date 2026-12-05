@@ -1,0 +1,43 @@
+<ul class="lista" role="list" aria-label="Usuários cadastrados">
+  @for (usuario of usuarios(); track usuario.id) {
+    <li>
+      <mat-card appearance="outlined">
+        <mat-card-header>
+          <mat-card-title
+            ><h2>{{ usuario.nome }}</h2></mat-card-title
+          >
+          <mat-card-subtitle>{{ usuario.cidade }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <dl>
+            <div>
+              <dt>E-mail</dt>
+              <dd>{{ usuario.email }}</dd>
+            </div>
+            <div>
+              <dt>Telefone</dt>
+              <dd>{{ usuario.telefone }}</dd>
+            </div>
+          </dl>
+        </mat-card-content>
+        <mat-card-actions align="end">
+          <a
+            mat-button
+            [routerLink]="['/usuarios', 'edit', usuario.id]"
+            [attr.aria-label]="'Editar ' + usuario.nome"
+            >Editar</a
+          >
+          <button
+            mat-button
+            type="button"
+            [disabled]="excluindo()"
+            [attr.aria-label]="'Excluir ' + usuario.nome"
+            (click)="excluir.emit(usuario)"
+          >
+            Excluir
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    </li>
+  }
+</ul>

@@ -6,5 +6,10 @@ export const routes: Routes = [
     pathMatch: 'full',
     loadComponent: () => import('./inicio/pages/inicio/inicio').then((modulo) => modulo.Inicio),
   },
+  {
+    path: 'usuarios',
+    loadChildren: () =>
+      import('./usuarios/usuarios.routes').then((modulo) => modulo.usuariosRoutes),
+  },
   { path: '**', redirectTo: '' },
 ];
