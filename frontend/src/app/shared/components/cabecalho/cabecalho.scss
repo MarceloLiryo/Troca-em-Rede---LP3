@@ -31,16 +31,6 @@
   text-decoration: none;
 }
 
-.simbolo {
-  display: grid;
-  width: 2.25rem;
-  height: 2.25rem;
-  place-items: center;
-  border-radius: 0.625rem;
-  background: var(--verde-escuro);
-  color: var(--superficie);
-}
-
 .menu {
   display: flex;
   flex-wrap: wrap;

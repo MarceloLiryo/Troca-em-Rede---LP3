@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 
@@ -9,7 +8,7 @@ import { SessaoService } from '../../../sessao/services/sessao-service';
 
 @Component({
   selector: 'app-cabecalho',
-  imports: [RouterLink, MatButtonModule, MatIconModule],
+  imports: [RouterLink, MatButtonModule],
   templateUrl: './cabecalho.html',
   styleUrl: './cabecalho.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

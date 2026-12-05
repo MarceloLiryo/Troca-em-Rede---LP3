@@ -110,9 +110,3 @@ Exemplo de um objeto da lista retornada.
 
 - No `backend`, execute `.\mvnw.cmd verify` no Windows ou `./mvnw verify` no macOS e Linux. O teste de integração verifica o endpoint com os dados carregados no H2.
 - No `frontend`, execute `npm run build` para compilar a aplicação.
-
-## Imagem da página inicial
-
-A foto de abertura foi criada com a ferramenta ImageGen e está em `frontend/public/imagens/objetos-para-troca.webp`.
-
-> Photorealistic editorial landing page photo for a Brazilian community barter marketplace. A lightly used olive green canvas backpack, a small vintage black analog camera, a short stack of paperback books, and a pair of warm off-white headphones arranged naturally on a light oak tabletop against a sunlit muted olive-green plaster wall. Natural side lighting and soft shadows, quiet warm organic textures, refined art direction, landscape 3:2, leave enough margin around objects for a small crop, full-bleed photo, no people, no legible text or logos, no watermarks.
