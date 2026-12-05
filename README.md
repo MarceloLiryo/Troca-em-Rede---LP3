@@ -32,6 +32,33 @@ npm start
 
 Abra [http://localhost:4200](http://localhost:4200). Durante o desenvolvimento, o Angular encaminha `/api` para o backend na porta `8080`.
 
+## API de usuários
+
+A aplicação carrega cinco usuários fictícios na inicialização. No menu **Usuários**, é possível listar, cadastrar, editar e excluir esses registros. A autenticação pertence à próxima etapa.
+
+| Método e rota | Resultado |
+| --- | --- |
+| `GET /api/usuarios` | Lista usuários em ordem alfabética. |
+| `GET /api/usuarios/{id}` | Consulta um usuário. |
+| `POST /api/usuarios` | Cria um usuário e retorna `201` com a URL do novo registro em `Location`. |
+| `PUT /api/usuarios/{id}` | Atualiza um usuário existente. |
+| `DELETE /api/usuarios/{id}` | Exclui um usuário e retorna `204`. |
+
+Corpo JSON para cadastrar ou atualizar.
+
+```json
+{
+  "nome": "Rita Porto",
+  "email": "rita@example.com",
+  "cidade": "Salvador",
+  "telefone": "(71) 90000-0000"
+}
+```
+
+O formulário Angular faz a validação inicial e chama o `UsuarioService` do frontend. O `UsuarioController` valida o DTO de entrada e delega ao `UsuarioService` do backend, que usa o `UsuarioRepository` para gravar ou consultar a entidade `Usuario` via JPA.
+
+A API retorna `400` com os erros de validação, `404` para usuário inexistente e `409` para e-mail em uso. O banco gera o ID e garante a unicidade do e-mail armazenado em minúsculas.
+
 ## API de categorias
 
 `GET /api/categorias` retorna `200 OK` e a lista de categorias em ordem alfabética. Na inicialização, `data.sql` carrega Casa e jardim, Eletrônicos, Esporte e lazer, Livros e Moda e acessórios. Como o H2 é em memória, os dados são recriados quando o backend reinicia.
