@@ -14,6 +14,7 @@ import { Usuario } from '../../models/usuario';
 })
 export class UsuariosLista {
   readonly usuarios = input.required<Usuario[]>();
+  readonly contaId = input.required<number | undefined>();
   readonly excluindo = input(false);
   readonly excluir = output<Usuario>();
 }

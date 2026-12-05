@@ -4,11 +4,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { filter, finalize, switchMap, tap } from 'rxjs';
 
 import { Confirmacao, DadosConfirmacao } from '../../../shared/components/confirmacao/confirmacao';
 import { mensagemErroDaApi } from '../../../shared/http/mensagem-erro';
+import { SessaoService } from '../../../sessao/services/sessao-service';
 import { UsuariosLista } from '../../components/usuarios-lista/usuarios-lista';
 import { Usuario } from '../../models/usuario';
 import { UsuarioService } from '../../services/usuario-service';
@@ -32,6 +33,8 @@ export class Usuarios {
   private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(MatDialog);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly router = inject(Router);
+  protected readonly sessao = inject(SessaoService);
 
   protected readonly usuarios = signal<Usuario[]>([]);
   protected readonly carregando = signal(false);
@@ -82,7 +85,8 @@ export class Usuarios {
       .subscribe({
         next: () => {
           this.snackBar.open('Usuário excluído.', 'Fechar', { duration: 4000 });
-          this.carregar();
+          this.sessao.esquecerConta();
+          void this.router.navigate(['/entrar']);
         },
         error: (erro: unknown) =>
           this.erroExclusao.set(mensagemErroDaApi(erro, 'Não foi possível excluir o usuário.')),

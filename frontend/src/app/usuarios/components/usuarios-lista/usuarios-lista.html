@@ -20,23 +20,25 @@
             </div>
           </dl>
         </mat-card-content>
-        <mat-card-actions align="end">
-          <a
-            mat-button
-            [routerLink]="['/usuarios', 'edit', usuario.id]"
-            [attr.aria-label]="'Editar ' + usuario.nome"
-            >Editar</a
-          >
-          <button
-            mat-button
-            type="button"
-            [disabled]="excluindo()"
-            [attr.aria-label]="'Excluir ' + usuario.nome"
-            (click)="excluir.emit(usuario)"
-          >
-            Excluir
-          </button>
-        </mat-card-actions>
+        @if (usuario.id === contaId()) {
+          <mat-card-actions align="end">
+            <a
+              mat-button
+              [routerLink]="['/usuarios', 'edit', usuario.id]"
+              [attr.aria-label]="'Editar ' + usuario.nome"
+              >Editar</a
+            >
+            <button
+              mat-button
+              type="button"
+              [disabled]="excluindo()"
+              [attr.aria-label]="'Excluir ' + usuario.nome"
+              (click)="excluir.emit(usuario)"
+            >
+              Excluir
+            </button>
+          </mat-card-actions>
+        }
       </mat-card>
     </li>
   }

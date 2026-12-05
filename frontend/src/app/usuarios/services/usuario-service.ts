@@ -16,8 +16,8 @@ export class UsuarioService {
     return this.http.get<Usuario>(`${this.api}/${id}`);
   }
 
-  criar(dados: UsuarioEntrada) {
-    return this.http.post<Usuario>(this.api, dados);
+  criar(dados: UsuarioEntrada, senha: string) {
+    return this.http.post<Usuario>(this.api, { dados, senha });
   }
 
   atualizar(id: number, dados: UsuarioEntrada) {

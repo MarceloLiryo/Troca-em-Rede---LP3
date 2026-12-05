@@ -10,6 +10,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, EMPTY, finalize, of, switchMap } from 'rxjs';
 
 import { mensagemErroDaApi } from '../../../shared/http/mensagem-erro';
+import { SessaoService } from '../../../sessao/services/sessao-service';
 import { UsuarioService } from '../../services/usuario-service';
 
 @Component({
@@ -32,6 +33,7 @@ export class UsuarioForm {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly service = inject(UsuarioService);
+  protected readonly sessao = inject(SessaoService);
   private readonly snackBar = inject(MatSnackBar);
   private readonly destroyRef = inject(DestroyRef);
   private id: number | null = null;
@@ -56,6 +58,13 @@ export class UsuarioForm {
     ],
   });
 
+  protected readonly senha = this.formBuilder.control('', [
+    Validators.required,
+    Validators.minLength(8),
+    Validators.maxLength(100),
+    Validators.pattern(/\S/),
+  ]);
+
   constructor() {
     this.route.paramMap
       .pipe(
@@ -66,6 +75,7 @@ export class UsuarioForm {
           this.erroCarga.set('');
           this.erroSalvar.set('');
           this.form.reset();
+          this.senha.reset();
           this.id = null;
 
           if (parametro === null) {
@@ -110,7 +120,13 @@ export class UsuarioForm {
       telefone: telefone.trim(),
     };
     const id = this.id;
-    const requisicao = id === null ? this.service.criar(dados) : this.service.atualizar(id, dados);
+    if (id === null && this.senha.invalid) {
+      return;
+    }
+    const requisicao =
+      id === null
+        ? this.sessao.carregar().pipe(switchMap(() => this.service.criar(dados, this.senha.value)))
+        : this.service.atualizar(id, dados);
 
     this.erroSalvar.set('');
     this.salvando.set(true);
@@ -126,7 +142,7 @@ export class UsuarioForm {
             'Fechar',
             { duration: 4000 },
           );
-          void this.router.navigate(['/usuarios']);
+          void this.router.navigate([this.sessao.conta() ? '/usuarios' : '/entrar']);
         },
         error: (erro: unknown) =>
           this.erroSalvar.set(mensagemErroDaApi(erro, 'Não foi possível salvar o usuário.')),

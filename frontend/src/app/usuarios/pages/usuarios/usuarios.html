@@ -4,6 +4,10 @@
     <a matButton="filled" routerLink="/usuarios/novo">Novo usuário</a>
   </div>
 
+  @if (sessao.conta(); as conta) {
+    <p>Conectado como {{ conta.nome }}</p>
+  }
+
   @if (erroExclusao()) {
     <p class="erro" role="alert">{{ erroExclusao() }}</p>
   }
@@ -25,6 +29,7 @@
   } @else {
     <app-usuarios-lista
       [usuarios]="usuarios()"
+      [contaId]="sessao.conta()?.id"
       [excluindo]="excluindo()"
       (excluir)="confirmarExclusao($event)"
     />

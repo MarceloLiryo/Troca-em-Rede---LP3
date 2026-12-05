@@ -1,5 +1,5 @@
 <main class="largura-conteudo pagina-form">
-  <a mat-button routerLink="/usuarios">Voltar para usuários</a>
+  <a mat-button [routerLink]="sessao.conta() ? '/usuarios' : '/entrar'">Voltar</a>
   <h1>{{ editando() ? 'Editar usuário' : 'Novo usuário' }}</h1>
 
   @if (carregando()) {
@@ -77,9 +77,29 @@
         <p class="erro" role="alert">{{ erroSalvar() }}</p>
       }
 
+      @if (!editando()) {
+        <mat-form-field appearance="outline">
+          <mat-label>Senha</mat-label>
+          <input
+            matInput
+            type="password"
+            [formControl]="senha"
+            autocomplete="new-password"
+            maxlength="100"
+            [readOnly]="salvando()"
+            required
+          />
+          <mat-error>Use de 8 a 100 caracteres na senha.</mat-error>
+        </mat-form-field>
+      }
+
       <div class="acoes">
-        <a mat-button routerLink="/usuarios">Cancelar</a>
-        <button matButton="filled" type="submit" [disabled]="form.invalid || salvando()">
+        <a mat-button [routerLink]="sessao.conta() ? '/usuarios' : '/entrar'">Cancelar</a>
+        <button
+          matButton="filled"
+          type="submit"
+          [disabled]="form.invalid || (!editando() && senha.invalid) || salvando()"
+        >
           {{ salvando() ? 'Salvando…' : 'Salvar' }}
         </button>
         @if (salvando()) {
