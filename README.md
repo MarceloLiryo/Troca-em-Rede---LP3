@@ -1,4 +1,4 @@
-# Troca em Rede
+# Troca em Rede 🌐
 
 Plataforma de Troca de Produtos Online desenvolvida para a AV4 de Linguagem de Programação III na UNEB. O projeto inclui página inicial, categorias, cadastro e gestão de contas com login.
 
