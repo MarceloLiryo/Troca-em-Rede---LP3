@@ -27,11 +27,15 @@ public class Usuario {
     @Column(nullable = false, length = 30)
     private String telefone;
 
+    @Column(nullable = false, length = 255)
+    private String senhaHash;
+
     protected Usuario() {
     }
 
-    public Usuario(String nome, String email, String cidade, String telefone) {
+    public Usuario(String nome, String email, String cidade, String telefone, String senhaHash) {
         atualizarDados(nome, email, cidade, telefone);
+        this.senhaHash = senhaHash;
     }
 
     public void atualizarDados(String nome, String email, String cidade, String telefone) {
@@ -59,5 +63,9 @@ public class Usuario {
 
     public String getTelefone() {
         return telefone;
+    }
+
+    public String getSenhaHash() {
+        return senhaHash;
     }
 }

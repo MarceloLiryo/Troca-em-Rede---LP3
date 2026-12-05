@@ -1,11 +1,13 @@
 # Troca em Rede
 
-Plataforma de Troca de Produtos Online desenvolvida para a AV4 de Linguagem de Programação III na UNEB. A primeira etapa entrega a página inicial e a lista de categorias consultada no banco.
+Plataforma de Troca de Produtos Online desenvolvida para a AV4 de Linguagem de Programação III na UNEB. O projeto inclui página inicial, categorias, cadastro e gestão de contas com login.
 
 ## Estrutura
 
 - `frontend/src/app/inicio` contém a página inicial.
 - `frontend/src/app/categorias` contém o modelo e o serviço HTTP de categorias.
+- `frontend/src/app/usuarios` contém a listagem e o formulário de contas.
+- `frontend/src/app/sessao` contém a tela de login, o serviço de sessão e o guard.
 - `frontend/src/app/shared` contém componentes usados em mais de uma página.
 - `backend/src/main/java/br/uneb/lp3/trocaemrede` organiza a API em `controller`, `service`, `repository`, `model` e `dto`.
 
@@ -32,9 +34,21 @@ npm start
 
 Abra [http://localhost:4200](http://localhost:4200). Durante o desenvolvimento, o Angular encaminha `/api` para o backend na porta `8080`.
 
+## Login e sessão
+
+Clique em **Entrar** na página inicial. As contas fictícias `amanda@example.com` e `bruno@example.com` usam a senha `lp3-demo-2026`. Também é possível criar uma conta na tela de login.
+
+| Método e rota | Resultado |
+| --- | --- |
+| `GET /api/sessao` | Retorna `200` com ID, nome e e-mail da conta conectada, ou `204` sem login. |
+| `POST /api/sessao` | Recebe `email` e `senha` em formulário URL-encoded. Retorna `204` no sucesso ou `401` com credenciais inválidas. |
+| `DELETE /api/sessao` | Encerra a sessão e retorna `204`. |
+
+O Spring Security compara a senha com o hash gravado no H2 e mantém a sessão no servidor. O navegador envia o cookie `JSESSIONID` nas próximas chamadas. Para testar por um cliente HTTP, consulte a sessão antes da primeira escrita e após o login, mantenha os cookies e envie o valor de `XSRF-TOKEN` no cabeçalho `X-XSRF-TOKEN` nas requisições que alteram dados. O Angular faz isso automaticamente.
+
 ## API de usuários
 
-A aplicação carrega cinco usuários fictícios na inicialização. No menu **Usuários**, é possível listar, cadastrar, editar e excluir esses registros. A autenticação pertence à próxima etapa.
+A aplicação carrega cinco usuários fictícios na inicialização. O cadastro é público. A lista exige login, e cada conta só pode editar ou excluir o próprio cadastro.
 
 | Método e rota | Resultado |
 | --- | --- |
@@ -44,7 +58,21 @@ A aplicação carrega cinco usuários fictícios na inicialização. No menu **U
 | `PUT /api/usuarios/{id}` | Atualiza um usuário existente. |
 | `DELETE /api/usuarios/{id}` | Exclui um usuário e retorna `204`. |
 
-Corpo JSON para cadastrar ou atualizar.
+Corpo JSON para cadastro em `POST /api/usuarios`.
+
+```json
+{
+  "dados": {
+    "nome": "Rita Porto",
+    "email": "rita@example.com",
+    "cidade": "Salvador",
+    "telefone": "(71) 90000-0000"
+  },
+  "senha": "demo-rita-2026"
+}
+```
+
+Para atualizar, envie apenas o objeto `dados` como corpo da requisição, conforme o exemplo.
 
 ```json
 {
