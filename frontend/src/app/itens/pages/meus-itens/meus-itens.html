@@ -23,6 +23,7 @@
   } @else {
     <app-itens-lista
       [itens]="itens()"
+      [permiteGerenciar]="true"
       [excluindo]="excluindo()"
       (excluir)="confirmarExclusao($event)"
     />

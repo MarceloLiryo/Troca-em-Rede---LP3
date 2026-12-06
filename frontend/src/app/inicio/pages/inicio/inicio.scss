@@ -90,6 +90,21 @@
   list-style: none;
 }
 
+.link-categoria {
+  display: block;
+  height: 100%;
+  border-radius: 1rem;
+  text-decoration: none;
+
+  &:hover .cartao-categoria {
+    @include mat.card-overrides(
+      (
+        outlined-outline-color: var(--verde-escuro),
+      )
+    );
+  }
+}
+
 .cartao-categoria {
   @include mat.card-overrides(
     (

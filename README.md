@@ -1,6 +1,6 @@
 # Troca em Rede 🌐
 
-Plataforma de Troca de Produtos Online desenvolvida para a AV4 de Linguagem de Programação III na UNEB. O projeto inclui página inicial, categorias, cadastro e gestão de contas com login.
+Plataforma de Troca de Produtos Online desenvolvida para a AV4 de Linguagem de Programação III na UNEB. O projeto inclui cadastro de contas, login, gestão de anúncios e catálogo público com busca e filtros.
 
 ## Estrutura
 
@@ -8,6 +8,7 @@ Plataforma de Troca de Produtos Online desenvolvida para a AV4 de Linguagem de P
 - `frontend/src/app/categorias` contém o modelo e o serviço HTTP de categorias.
 - `frontend/src/app/usuarios` contém a listagem e o formulário de contas.
 - `frontend/src/app/itens` contém a listagem e o formulário de anúncios.
+- `frontend/src/app/catalogo` contém a busca pública de anúncios e seus filtros.
 - `frontend/src/app/sessao` contém a tela de login, o serviço de sessão e o guard.
 - `frontend/src/app/shared` contém componentes usados em mais de uma página.
 - `backend/src/main/java/br/uneb/lp3/trocaemrede` organiza a API em `controller`, `service`, `repository`, `model` e `dto`.
@@ -132,6 +133,26 @@ Exemplo de JSON para cadastrar ou editar. Consulte `GET /api/categorias` para ob
 ```
 
 O Spring usa a sessão para identificar o dono do anúncio. A API retorna `403` em tentativas de acessar anúncios alheios e `409` ao tentar editar ou excluir um anúncio reservado ou trocado. Os estados de conservação disponíveis são `NOVO`, `COMO_NOVO`, `BOM` e `REGULAR`.
+
+## API do catálogo
+
+Abra **Catálogo** no menu ou escolha uma categoria na página inicial. Os filtros também ficam na URL da página para manter a busca ao recarregar ou compartilhar o link.
+
+`GET /api/catalogo` é público e devolve apenas anúncios disponíveis, ordenados do mais recente para o mais antigo. Os filtros podem ser combinados.
+
+| Parâmetro | Comportamento |
+| --- | --- |
+| `busca` | Busca trecho do título ou da descrição, sem diferenciar maiúsculas de minúsculas. |
+| `categoriaId` | Restringe à categoria informada. |
+| `estadoConservacao` | Restringe a `NOVO`, `COMO_NOVO`, `BOM` ou `REGULAR`. |
+| `pagina` | Número da página, começando em `0`. |
+| `tamanho` | Anúncios por página. O padrão é seis e o máximo é 30. |
+
+```powershell
+Invoke-RestMethod 'http://localhost:8080/api/catalogo?busca=fone&estadoConservacao=BOM&pagina=0'
+```
+
+A resposta contém `itens`, `pagina`, `totalElementos` e `totalPaginas`. A consulta aplica os filtros e a paginação no banco.
 
 ## Verificar
 

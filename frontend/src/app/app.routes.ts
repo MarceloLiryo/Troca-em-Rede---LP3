@@ -9,6 +9,12 @@ export const routes: Routes = [
     loadComponent: () => import('./inicio/pages/inicio/inicio').then((modulo) => modulo.Inicio),
   },
   {
+    path: 'catalogo',
+    title: 'Catálogo | Troca em Rede',
+    loadComponent: () =>
+      import('./catalogo/pages/catalogo/catalogo').then((modulo) => modulo.Catalogo),
+  },
+  {
     path: 'entrar',
     title: 'Entrar | Troca em Rede',
     loadComponent: () => import('./sessao/pages/entrar/entrar').then((modulo) => modulo.Entrar),

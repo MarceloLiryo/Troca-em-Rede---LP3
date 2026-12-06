@@ -1,0 +1,88 @@
+<main class="largura-conteudo catalogo">
+  <h1>Catálogo</h1>
+
+  <form [formGroup]="form" (ngSubmit)="buscar()" class="filtros" aria-label="Buscar anúncios">
+    <mat-form-field appearance="outline" class="busca">
+      <mat-label>Palavra-chave</mat-label>
+      <input matInput type="search" formControlName="busca" maxlength="120" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Categoria</mat-label>
+      <mat-select formControlName="categoriaId">
+        <mat-option [value]="null">Todas as categorias</mat-option>
+        @for (categoria of categorias(); track categoria.id) {
+          <mat-option [value]="categoria.id">{{ categoria.nome }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Estado de conservação</mat-label>
+      <mat-select formControlName="estadoConservacao">
+        <mat-option [value]="null">Qualquer estado</mat-option>
+        @for (estado of estados; track estado[0]) {
+          <mat-option [value]="estado[0]">{{ estado[1] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <div class="acoes">
+      <button matButton="filled" type="submit">Buscar</button>
+      <button mat-button type="button" (click)="limpar()">Limpar filtros</button>
+    </div>
+
+    @if (erroCategorias()) {
+      <div class="erro-categorias">
+        <span role="status">Não foi possível carregar as categorias.</span>
+        <button mat-button type="button" (click)="carregarCategorias()">
+          Recarregar categorias
+        </button>
+      </div>
+    }
+  </form>
+
+  @if (carregando()) {
+    <div class="estado" role="status">
+      <mat-spinner diameter="24" aria-hidden="true" />
+      <span>Carregando anúncios…</span>
+    </div>
+  } @else if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+    <button mat-button type="button" (click)="tentarNovamente()">Tentar novamente</button>
+  } @else if (resultado(); as pagina) {
+    @if (pagina.itens.length) {
+      <p class="total" role="status">
+        {{ pagina.totalElementos }}
+        {{ pagina.totalElementos === 1 ? 'anúncio encontrado' : 'anúncios encontrados' }}
+      </p>
+      <app-itens-lista [itens]="pagina.itens" />
+    } @else {
+      <p class="total" role="status">Nenhum anúncio encontrado para esta busca.</p>
+    }
+  }
+
+  @if (resultado(); as pagina) {
+    @if (!erro() && pagina.totalPaginas > 1) {
+      <nav class="paginacao" aria-label="Páginas do catálogo">
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="carregando() || pagina.pagina === 0"
+          (click)="mudarPagina(pagina.pagina - 1)"
+        >
+          Anterior
+        </button>
+        <span>Página {{ pagina.pagina + 1 }} de {{ pagina.totalPaginas }}</span>
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="carregando() || pagina.pagina >= pagina.totalPaginas - 1"
+          (click)="mudarPagina(pagina.pagina + 1)"
+        >
+          Próxima
+        </button>
+      </nav>
+    }
+  }
+</main>

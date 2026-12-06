@@ -29,7 +29,7 @@
           }}</span>
         </mat-card-content>
 
-        @if (item.status === 'DISPONIVEL') {
+        @if (permiteGerenciar() && item.status === 'DISPONIVEL') {
           <mat-card-actions align="end">
             <a
               mat-button

@@ -44,15 +44,21 @@
           <ul class="lista-categorias" role="list">
             @for (categoria of estado.categorias; track categoria.id) {
               <li>
-                <mat-card appearance="outlined" class="cartao-categoria">
-                  <span class="icone-categoria">
-                    <mat-icon fontSet="material-icons-outlined" aria-hidden="true">
-                      {{ icones[categoria.codigo] ?? 'category' }}
-                    </mat-icon>
-                  </span>
-                  <h3>{{ categoria.nome }}</h3>
-                  <p>{{ categoria.descricao }}</p>
-                </mat-card>
+                <a
+                  class="link-categoria"
+                  routerLink="/catalogo"
+                  [queryParams]="{ categoriaId: categoria.id }"
+                >
+                  <mat-card appearance="outlined" class="cartao-categoria">
+                    <span class="icone-categoria">
+                      <mat-icon fontSet="material-icons-outlined" aria-hidden="true">
+                        {{ icones[categoria.codigo] ?? 'category' }}
+                      </mat-icon>
+                    </span>
+                    <h3>{{ categoria.nome }}</h3>
+                    <p>{{ categoria.descricao }}</p>
+                  </mat-card>
+                </a>
               </li>
             } @empty {
               <li class="estado" role="status">Nenhuma categoria cadastrada.</li>
