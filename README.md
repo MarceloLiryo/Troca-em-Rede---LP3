@@ -7,6 +7,7 @@ Plataforma de Troca de Produtos Online desenvolvida para a AV4 de Linguagem de P
 - `frontend/src/app/inicio` contém a página inicial.
 - `frontend/src/app/categorias` contém o modelo e o serviço HTTP de categorias.
 - `frontend/src/app/usuarios` contém a listagem e o formulário de contas.
+- `frontend/src/app/itens` contém a listagem e o formulário de anúncios.
 - `frontend/src/app/sessao` contém a tela de login, o serviço de sessão e o guard.
 - `frontend/src/app/shared` contém componentes usados em mais de uma página.
 - `backend/src/main/java/br/uneb/lp3/trocaemrede` organiza a API em `controller`, `service`, `repository`, `model` e `dto`.
@@ -105,6 +106,32 @@ Exemplo de um objeto da lista retornada.
   "descricao": "Utensílios, decoração e itens de jardim."
 }
 ```
+
+## API de anúncios
+
+Entre como Amanda ou Bruno e abra **Meus anúncios**. Cada conta tem dois anúncios de teste no H2 e pode cadastrar outros.
+
+| Método e rota | Resultado |
+| --- | --- |
+| `GET /api/itens` | Lista os anúncios da conta conectada. |
+| `GET /api/itens/{id}` | Consulta um anúncio da conta conectada. |
+| `POST /api/itens` | Cria um anúncio disponível e retorna `201`. |
+| `PUT /api/itens/{id}` | Edita um anúncio disponível do próprio usuário. |
+| `DELETE /api/itens/{id}` | Exclui um anúncio disponível e retorna `204`. |
+
+Exemplo de JSON para cadastrar ou editar. Consulte `GET /api/categorias` para obter o ID da categoria. A foto é opcional e, quando informada, deve usar uma URL HTTP ou HTTPS.
+
+```json
+{
+  "titulo": "Teclado",
+  "descricao": "Acompanha caixa e manual.",
+  "categoriaId": 2,
+  "estadoConservacao": "BOM",
+  "fotoUrl": null
+}
+```
+
+O Spring usa a sessão para identificar o dono do anúncio. A API retorna `403` em tentativas de acessar anúncios alheios e `409` ao tentar editar ou excluir um anúncio reservado ou trocado. Os estados de conservação disponíveis são `NOVO`, `COMO_NOVO`, `BOM` e `REGULAR`.
 
 ## Verificar
 

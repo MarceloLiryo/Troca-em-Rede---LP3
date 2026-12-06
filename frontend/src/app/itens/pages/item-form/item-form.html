@@ -1,0 +1,80 @@
+<main class="largura-conteudo pagina-form">
+  <a mat-button routerLink="/itens">Voltar para anúncios</a>
+  <h1>{{ editando() ? 'Editar anúncio' : 'Novo anúncio' }}</h1>
+
+  @if (carregando()) {
+    <div class="estado" role="status">
+      <mat-spinner diameter="24" aria-hidden="true" />
+      <span>Carregando formulário…</span>
+    </div>
+  } @else if (erroCarga()) {
+    <p class="erro" role="alert">{{ erroCarga() }}</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="salvar()" class="formulario">
+      <mat-form-field appearance="outline" class="linha">
+        <mat-label>Título</mat-label>
+        <input matInput formControlName="titulo" maxlength="120" [readOnly]="salvando()" required />
+        <mat-error>Informe o título com até 120 caracteres.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="linha">
+        <mat-label>Descrição</mat-label>
+        <textarea
+          matInput
+          formControlName="descricao"
+          rows="4"
+          maxlength="1000"
+          [readOnly]="salvando()"
+          required
+        ></textarea>
+        <mat-error>Informe a descrição com até 1000 caracteres.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Categoria</mat-label>
+        <mat-select formControlName="categoriaId" required>
+          @for (categoria of categorias(); track categoria.id) {
+            <mat-option [value]="categoria.id">{{ categoria.nome }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>Selecione uma categoria.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Estado de conservação</mat-label>
+        <mat-select formControlName="estadoConservacao" required>
+          @for (estado of estados; track estado[0]) {
+            <mat-option [value]="estado[0]">{{ estado[1] }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>Selecione o estado de conservação.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="linha">
+        <mat-label>URL da foto (opcional)</mat-label>
+        <input
+          matInput
+          formControlName="fotoUrl"
+          type="url"
+          maxlength="2048"
+          [readOnly]="salvando()"
+        />
+        <mat-error>Informe uma URL de foto com http:// ou https://.</mat-error>
+      </mat-form-field>
+
+      @if (erroSalvar()) {
+        <p class="erro linha" role="alert">{{ erroSalvar() }}</p>
+      }
+
+      <div class="acoes linha">
+        <a mat-button routerLink="/itens">Cancelar</a>
+        <button matButton="filled" type="submit" [disabled]="form.invalid || salvando()">
+          {{ salvando() ? 'Salvando…' : 'Salvar' }}
+        </button>
+        @if (salvando()) {
+          <mat-spinner diameter="22" aria-label="Salvando anúncio" />
+        }
+      </div>
+    </form>
+  }
+</main>

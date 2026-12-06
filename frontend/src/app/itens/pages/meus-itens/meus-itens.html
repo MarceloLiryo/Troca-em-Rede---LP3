@@ -1,0 +1,30 @@
+<main class="largura-conteudo meus-itens">
+  <div class="topo">
+    <h1>Meus anúncios</h1>
+    <a matButton="filled" routerLink="/itens/novo">Novo anúncio</a>
+  </div>
+
+  @if (erroExclusao()) {
+    <p class="erro" role="alert">{{ erroExclusao() }}</p>
+  }
+  @if (excluindo()) {
+    <p role="status">Excluindo anúncio…</p>
+  }
+  @if (carregando()) {
+    <div class="estado" role="status">
+      <mat-spinner diameter="24" aria-hidden="true" />
+      <span>Carregando anúncios…</span>
+    </div>
+  } @else if (erroLista()) {
+    <p class="erro" role="alert">{{ erroLista() }}</p>
+    <button mat-button type="button" (click)="carregar()">Tentar novamente</button>
+  } @else if (itens().length === 0) {
+    <p role="status">Você ainda não tem anúncios.</p>
+  } @else {
+    <app-itens-lista
+      [itens]="itens()"
+      [excluindo]="excluindo()"
+      (excluir)="confirmarExclusao($event)"
+    />
+  }
+</main>

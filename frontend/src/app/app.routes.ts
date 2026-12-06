@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { sessaoGuard } from './sessao/sessao-guard';
+
 export const routes: Routes = [
   {
     path: '',
@@ -15,6 +17,11 @@ export const routes: Routes = [
     path: 'usuarios',
     loadChildren: () =>
       import('./usuarios/usuarios.routes').then((modulo) => modulo.usuariosRoutes),
+  },
+  {
+    path: 'itens',
+    canActivateChild: [sessaoGuard],
+    loadChildren: () => import('./itens/itens.routes').then((modulo) => modulo.itensRoutes),
   },
   { path: '**', redirectTo: '' },
 ];
