@@ -1,17 +1,23 @@
 package br.uneb.lp3.trocaemrede.service;
 
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.uneb.lp3.trocaemrede.dto.CatalogoPaginaDTO;
 import br.uneb.lp3.trocaemrede.dto.ItemDTO;
 import br.uneb.lp3.trocaemrede.dto.ItemEntradaDTO;
 import br.uneb.lp3.trocaemrede.exception.ConflitoException;
 import br.uneb.lp3.trocaemrede.exception.RegistroNaoEncontradoException;
 import br.uneb.lp3.trocaemrede.model.Categoria;
+import br.uneb.lp3.trocaemrede.model.EstadoConservacao;
 import br.uneb.lp3.trocaemrede.model.Item;
 import br.uneb.lp3.trocaemrede.model.StatusItem;
 import br.uneb.lp3.trocaemrede.model.Usuario;
@@ -41,6 +47,16 @@ public class ItemService {
 
     public ItemDTO buscar(Long id, Long contaId) {
         return paraDTO(buscarItemDoTitular(id, contaId));
+    }
+
+    public CatalogoPaginaDTO buscarCatalogo(String busca, Long categoriaId, EstadoConservacao estadoConservacao,
+            int pagina, int tamanho) {
+        PageRequest paginacao = PageRequest.of(pagina, tamanho, Sort.by(Sort.Direction.DESC, "id"));
+        Page<ItemDTO> resultado = itens.buscarCatalogo(StatusItem.DISPONIVEL,
+                busca.strip().toLowerCase(Locale.ROOT), categoriaId, estadoConservacao, paginacao)
+                .map(this::paraDTO);
+        return new CatalogoPaginaDTO(resultado.getContent(), resultado.getNumber(),
+                resultado.getTotalElements(), resultado.getTotalPages());
     }
 
     @Transactional
