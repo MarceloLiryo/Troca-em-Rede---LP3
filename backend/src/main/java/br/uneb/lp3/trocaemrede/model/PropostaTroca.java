@@ -1,0 +1,91 @@
+package br.uneb.lp3.trocaemrede.model;
+
+import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "propostas")
+public class PropostaTroca {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "proponente_id", nullable = false)
+    private Usuario proponente;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "item_desejado_id", nullable = false)
+    private Item itemDesejado;
+
+    @ManyToMany
+    @JoinTable(name = "proposta_itens_ofertados",
+            joinColumns = @JoinColumn(name = "proposta_id"),
+            inverseJoinColumns = @JoinColumn(name = "item_id"))
+    private Set<Item> itensOfertados = new LinkedHashSet<>();
+
+    @Column(length = 500)
+    private String mensagem;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 24)
+    private StatusProposta status = StatusProposta.PENDENTE;
+
+    @Column(nullable = false)
+    private LocalDateTime criadaEm = LocalDateTime.now();
+
+    protected PropostaTroca() {
+    }
+
+    public PropostaTroca(Usuario proponente, Item itemDesejado, List<Item> itensOfertados, String mensagem) {
+        this.proponente = proponente;
+        this.itemDesejado = itemDesejado;
+        this.itensOfertados.addAll(itensOfertados);
+        this.mensagem = mensagem;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Usuario getProponente() {
+        return proponente;
+    }
+
+    public Item getItemDesejado() {
+        return itemDesejado;
+    }
+
+    public Set<Item> getItensOfertados() {
+        return itensOfertados;
+    }
+
+    public String getMensagem() {
+        return mensagem;
+    }
+
+    public StatusProposta getStatus() {
+        return status;
+    }
+
+    public LocalDateTime getCriadaEm() {
+        return criadaEm;
+    }
+}

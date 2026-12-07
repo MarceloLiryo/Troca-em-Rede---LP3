@@ -5,13 +5,17 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import br.uneb.lp3.trocaemrede.dto.CatalogoPaginaDTO;
+import br.uneb.lp3.trocaemrede.dto.ItemDTO;
 import br.uneb.lp3.trocaemrede.model.EstadoConservacao;
+import br.uneb.lp3.trocaemrede.security.UsuarioAutenticado;
 import br.uneb.lp3.trocaemrede.service.ItemService;
 
 @RestController
@@ -38,7 +42,15 @@ public class CatalogoController {
             int pagina,
             @RequestParam(defaultValue = "6") @Positive(message = "O tamanho da página deve ser positivo.")
             @Max(value = TAMANHO_MAXIMO, message = "A página pode ter até 30 anúncios.")
-            int tamanho) {
-        return itemService.buscarCatalogo(busca, categoriaId, estadoConservacao, pagina, tamanho);
+            int tamanho,
+            @AuthenticationPrincipal UsuarioAutenticado conta) {
+        Long contaId = conta == null ? null : conta.getId();
+        return itemService.buscarCatalogo(busca, categoriaId, estadoConservacao, pagina, tamanho, contaId);
+    }
+
+    @GetMapping("/{id}")
+    public ItemDTO buscarAnuncioParaTroca(@PathVariable @Positive(message = "O ID deve ser positivo.") Long id,
+            @AuthenticationPrincipal UsuarioAutenticado conta) {
+        return itemService.buscarAnuncioParaTroca(id, conta.getId());
     }
 }

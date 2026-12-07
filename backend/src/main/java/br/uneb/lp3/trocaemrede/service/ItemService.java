@@ -50,13 +50,27 @@ public class ItemService {
     }
 
     public CatalogoPaginaDTO buscarCatalogo(String busca, Long categoriaId, EstadoConservacao estadoConservacao,
-            int pagina, int tamanho) {
+            int pagina, int tamanho, Long contaId) {
         PageRequest paginacao = PageRequest.of(pagina, tamanho, Sort.by(Sort.Direction.DESC, "id"));
-        Page<ItemDTO> resultado = itens.buscarCatalogo(StatusItem.DISPONIVEL,
-                busca.strip().toLowerCase(Locale.ROOT), categoriaId, estadoConservacao, paginacao)
-                .map(this::paraDTO);
-        return new CatalogoPaginaDTO(resultado.getContent(), resultado.getNumber(),
-                resultado.getTotalElements(), resultado.getTotalPages());
+        Page<Item> resultado = itens.buscarCatalogo(StatusItem.DISPONIVEL,
+                busca.strip().toLowerCase(Locale.ROOT), categoriaId, estadoConservacao, paginacao);
+        List<Long> itensPropriosIds = contaId == null ? List.of() : resultado.getContent().stream()
+                .filter(item -> item.getProprietario().getId().equals(contaId))
+                .map(Item::getId)
+                .toList();
+        return new CatalogoPaginaDTO(resultado.map(this::paraDTO).getContent(), resultado.getNumber(),
+                resultado.getTotalElements(), resultado.getTotalPages(), itensPropriosIds);
+    }
+
+    public ItemDTO buscarAnuncioParaTroca(Long id, Long contaId) {
+        Item item = buscarEntidade(id);
+        if (item.getProprietario().getId().equals(contaId)) {
+            throw new ConflitoException("Escolha um anúncio de outra pessoa para propor a troca.");
+        }
+        if (item.getStatus() != StatusItem.DISPONIVEL) {
+            throw new ConflitoException("Este anúncio não está disponível para troca.");
+        }
+        return paraDTO(item);
     }
 
     @Transactional
@@ -92,12 +106,16 @@ public class ItemService {
     }
 
     private Item buscarItemDoTitular(Long id, Long contaId) {
-        Item item = itens.findById(id)
-                .orElseThrow(() -> new RegistroNaoEncontradoException("Anúncio não encontrado."));
+        Item item = buscarEntidade(id);
         if (!item.getProprietario().getId().equals(contaId)) {
             throw new AccessDeniedException("Apenas o dono pode gerenciar este anúncio.");
         }
         return item;
+    }
+
+    private Item buscarEntidade(Long id) {
+        return itens.findById(id)
+                .orElseThrow(() -> new RegistroNaoEncontradoException("Anúncio não encontrado."));
     }
 
     private Categoria buscarCategoria(Long id) {
