@@ -164,6 +164,9 @@ Para testar pela interface, entre como Amanda, abra o **Catálogo** e escolha **
 | `GET /api/catalogo/{id}` | Carrega o anúncio desejado no formulário. Exige login, item disponível e dono diferente da conta conectada. |
 | `POST /api/propostas` | Valida os itens e cria uma proposta pendente, retornando `201` com a proposta e seu status. |
 | `GET /api/propostas` | Retorna as propostas `enviadas` e `recebidas` pela conta conectada, da mais recente à mais antiga. |
+| `POST /api/propostas/{id}/aceitar` | O dono do item desejado aceita, reserva os itens e recusa as propostas pendentes que usam algum deles. |
+| `POST /api/propostas/{id}/recusar` | O dono do item desejado recusa a proposta pendente. |
+| `POST /api/propostas/{id}/cancelar` | Quem enviou a proposta pode cancelá-la enquanto estiver pendente. |
 
 Exemplo de corpo JSON para enviar a proposta. Consulte o catálogo para obter o ID desejado e `GET /api/itens` para ver os IDs dos anúncios da conta conectada.
 
@@ -178,6 +181,14 @@ Exemplo de corpo JSON para enviar a proposta. Consulte o catálogo para obter o 
 O Spring identifica o proponente pela sessão. O service exige pelo menos um item próprio disponível na oferta e verifica se o item desejado está disponível e pertence a outra pessoa. O envio salva os vínculos no H2 e mantém os anúncios disponíveis.
 
 Depois do envio, use **Ver minhas propostas** ou o menu **Propostas**. A proposta aparece em **Enviadas** para Amanda. Na conta do Bruno, ela aparece em **Recebidas**. As duas abas mostram os anúncios, a outra pessoa, a data, o status e a mensagem, quando houver. O histórico consulta os vínculos gravados no banco.
+
+### Da tela ao banco no aceite
+
+Em **Propostas → Recebidas**, Bruno escolhe **Aceitar** e confirma. O Angular envia o ID da proposta na URL. O `PropostaController` identifica Bruno pela sessão e chama `PropostaService.aceitar`. As três ações retornam `204` no sucesso, `403` para a pessoa sem permissão e `409` se a proposta já saiu de pendente.
+
+O serviço abre uma transação e bloqueia a linha de controle no H2 antes de ler a proposta. Confere quem recebeu a oferta, se ela está pendente e se todos os itens estão disponíveis. O JPA grava a proposta como aceita, os itens como reservados e as propostas pendentes concorrentes como recusadas. Se alguma gravação falhar, o banco desfaz todas. O Angular consulta o histórico novamente para exibir os estados gravados.
+
+Se outra requisição tentar aceitar uma proposta pela mesma mochila, ela aguarda a liberação da trava. Ao prosseguir, encontra sua proposta recusada e recebe `409`. O envio de propostas, a recusa, o cancelamento e a edição ou exclusão de anúncios usam a mesma trava. As consultas ao catálogo e ao histórico continuam livres.
 
 ## Verificar
 

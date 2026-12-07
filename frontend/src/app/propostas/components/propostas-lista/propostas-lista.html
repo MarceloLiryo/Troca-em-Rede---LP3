@@ -36,6 +36,37 @@
               <p class="mensagem">{{ proposta.mensagem }}</p>
             }
           </mat-card-content>
+          @if (proposta.status === 'PENDENTE') {
+            <mat-card-actions align="end">
+              @if (tipo() === 'recebidas') {
+                <button
+                  mat-button
+                  type="button"
+                  [disabled]="ocupado()"
+                  (click)="decidir.emit({ proposta, acao: 'recusar' })"
+                >
+                  Recusar
+                </button>
+                <button
+                  matButton="filled"
+                  type="button"
+                  [disabled]="ocupado()"
+                  (click)="decidir.emit({ proposta, acao: 'aceitar' })"
+                >
+                  Aceitar
+                </button>
+              } @else {
+                <button
+                  mat-button
+                  type="button"
+                  [disabled]="ocupado()"
+                  (click)="decidir.emit({ proposta, acao: 'cancelar' })"
+                >
+                  Cancelar proposta
+                </button>
+              }
+            </mat-card-actions>
+          }
         </mat-card>
       </li>
     }

@@ -7,7 +7,8 @@ export interface PropostaEntrada {
   mensagem: string | null;
 }
 
-export type StatusProposta = 'PENDENTE';
+export type StatusProposta = 'PENDENTE' | 'ACEITA' | 'RECUSADA' | 'CANCELADA';
+export type AcaoProposta = 'aceitar' | 'recusar' | 'cancelar';
 
 export interface Proposta extends PropostaEntrada {
   id: number;
@@ -46,5 +47,9 @@ export class PropostaService {
 
   listar() {
     return this.http.get<HistoricoPropostasDTO>(this.api);
+  }
+
+  responder(id: number, acao: AcaoProposta) {
+    return this.http.post<void>(`${this.api}/${id}/${acao}`, null);
   }
 }
