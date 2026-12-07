@@ -8,18 +8,6 @@
           >
           <mat-card-subtitle>{{ usuario.cidade }}</mat-card-subtitle>
         </mat-card-header>
-        <mat-card-content>
-          <dl>
-            <div>
-              <dt>E-mail</dt>
-              <dd>{{ usuario.email }}</dd>
-            </div>
-            <div>
-              <dt>Telefone</dt>
-              <dd>{{ usuario.telefone }}</dd>
-            </div>
-          </dl>
-        </mat-card-content>
         @if (usuario.id === contaId()) {
           <mat-card-actions align="end">
             <a

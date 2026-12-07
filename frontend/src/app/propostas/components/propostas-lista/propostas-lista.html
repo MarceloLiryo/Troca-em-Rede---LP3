@@ -1,0 +1,99 @@
+@if (propostas().length) {
+  <ul class="lista" role="list" [attr.aria-label]="'Propostas ' + tipo()">
+    @for (proposta of propostas(); track proposta.id) {
+      <li>
+        <mat-card appearance="outlined">
+          <mat-card-header>
+            <div class="cabecalho">
+              <div>
+                <mat-card-title
+                  ><h2>{{ proposta.itemDesejado.titulo }}</h2></mat-card-title
+                >
+                <mat-card-subtitle>
+                  {{ tipo() === 'enviadas' ? 'Para' : 'De' }} {{ proposta.outraPessoa }}
+                </mat-card-subtitle>
+              </div>
+              <span class="status">{{ rotulos[proposta.status] }}</span>
+            </div>
+          </mat-card-header>
+
+          <mat-card-content>
+            @if (proposta.status === 'DESATUALIZADA') {
+              <p>
+                Um dos anúncios mudou após o envio. Consulte o catálogo para fazer uma nova
+                proposta.
+              </p>
+            }
+            <p class="data">
+              <time [attr.datetime]="proposta.criadaEm">{{
+                proposta.criadaEm | date: "dd/MM/yyyy 'às' HH:mm"
+              }}</time>
+            </p>
+
+            <h3>Itens ofertados</h3>
+            <ul class="oferta">
+              @for (item of proposta.itensOfertados; track item.id) {
+                <li>{{ item.titulo }}</li>
+              }
+            </ul>
+
+            @if (proposta.mensagem) {
+              <h3>Mensagem</h3>
+              <p class="mensagem">{{ proposta.mensagem }}</p>
+            }
+          </mat-card-content>
+          @if (proposta.status === 'PENDENTE') {
+            <mat-card-actions align="end">
+              @if (tipo() === 'recebidas') {
+                <button
+                  mat-button
+                  type="button"
+                  [disabled]="ocupado()"
+                  (click)="decidir.emit({ proposta, acao: 'recusa' })"
+                >
+                  Recusar
+                </button>
+                <button
+                  matButton="filled"
+                  type="button"
+                  [disabled]="ocupado()"
+                  (click)="decidir.emit({ proposta, acao: 'aceite' })"
+                >
+                  Aceitar
+                </button>
+              } @else {
+                <button
+                  mat-button
+                  type="button"
+                  [disabled]="ocupado()"
+                  (click)="decidir.emit({ proposta, acao: 'cancelamento' })"
+                >
+                  Cancelar proposta
+                </button>
+              }
+            </mat-card-actions>
+          } @else if (proposta.status === 'ACEITA') {
+            <mat-card-actions align="end">
+              <button
+                matButton="filled"
+                type="button"
+                [disabled]="ocupado()"
+                (click)="decidir.emit({ proposta, acao: 'conclusao' })"
+              >
+                Concluir troca
+              </button>
+            </mat-card-actions>
+          }
+        </mat-card>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="vazio" role="status">
+    {{
+      tipo() === 'enviadas'
+        ? 'Você ainda não enviou propostas.'
+        : 'Você ainda não recebeu propostas.'
+    }}
+  </p>
+}

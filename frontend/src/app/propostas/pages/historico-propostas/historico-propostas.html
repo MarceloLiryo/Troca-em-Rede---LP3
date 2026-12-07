@@ -1,0 +1,35 @@
+<main class="largura-conteudo pagina-historico">
+  <h1>Minhas propostas</h1>
+
+  @if (aviso()) {
+    <p role="status">{{ aviso() }}</p>
+  }
+  @if (carregando() && !historico()) {
+    <div class="estado" role="status">
+      <mat-spinner diameter="24" aria-hidden="true" />
+      <span>Carregando propostas…</span>
+    </div>
+  } @else if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+    <button mat-button type="button" (click)="carregar()">Tentar novamente</button>
+  } @else if (historico(); as propostas) {
+    <mat-tab-group>
+      <mat-tab label="Enviadas">
+        <app-propostas-lista
+          [propostas]="propostas.enviadas"
+          tipo="enviadas"
+          [ocupado]="respondendo() || carregando()"
+          (decidir)="decidir($event)"
+        />
+      </mat-tab>
+      <mat-tab label="Recebidas">
+        <app-propostas-lista
+          [propostas]="propostas.recebidas"
+          tipo="recebidas"
+          [ocupado]="respondendo() || carregando()"
+          (decidir)="decidir($event)"
+        />
+      </mat-tab>
+    </mat-tab-group>
+  }
+</main>

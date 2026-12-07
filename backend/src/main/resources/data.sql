@@ -1,3 +1,5 @@
+MERGE INTO controle_trocas (id) KEY (id) VALUES (1);
+
 INSERT INTO categorias (codigo, nome, descricao) VALUES
     ('CASA_E_JARDIM', 'Casa e jardim', 'Utensílios, decoração e itens de jardim.'),
     ('ELETRONICOS', 'Eletrônicos', 'Áudio, informática e acessórios.'),

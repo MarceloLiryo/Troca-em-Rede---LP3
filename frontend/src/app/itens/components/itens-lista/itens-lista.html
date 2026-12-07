@@ -1,0 +1,64 @@
+<ul class="lista" role="list" aria-label="Anúncios cadastrados">
+  @for (item of itens(); track item.id) {
+    <li>
+      <mat-card appearance="outlined">
+        @if (item.fotoUrl) {
+          <img
+            mat-card-image
+            class="foto"
+            [src]="item.fotoUrl"
+            [alt]="item.titulo"
+            loading="lazy"
+          />
+        }
+
+        <mat-card-header>
+          <mat-card-title
+            ><h2>{{ item.titulo }}</h2></mat-card-title
+          >
+          <mat-card-subtitle
+            >{{ item.categoriaNome }} ·
+            {{ estadosConservacao[item.estadoConservacao] }}</mat-card-subtitle
+          >
+        </mat-card-header>
+
+        <mat-card-content>
+          <p>{{ item.descricao }}</p>
+          <span class="status" [class.disponivel]="item.status === 'DISPONIVEL'">{{
+            statusItem[item.status]
+          }}</span>
+        </mat-card-content>
+
+        @if (permiteGerenciar() && item.status === 'DISPONIVEL') {
+          <mat-card-actions align="end">
+            <a
+              mat-button
+              [routerLink]="['/itens', 'edit', item.id]"
+              [attr.aria-label]="'Editar ' + item.titulo"
+              >Editar</a
+            >
+            <button
+              mat-button
+              type="button"
+              [disabled]="excluindo()"
+              [attr.aria-label]="'Excluir ' + item.titulo"
+              (click)="excluir.emit(item)"
+            >
+              Excluir
+            </button>
+          </mat-card-actions>
+        } @else if (permitePropor() && !itensPropriosIds().includes(item.id)) {
+          <mat-card-actions align="end">
+            <a
+              mat-button
+              [routerLink]="['/propostas', 'nova', item.id]"
+              queryParamsHandling="preserve"
+              [attr.aria-label]="'Propor troca por ' + item.titulo"
+              >Propor troca</a
+            >
+          </mat-card-actions>
+        }
+      </mat-card>
+    </li>
+  }
+</ul>

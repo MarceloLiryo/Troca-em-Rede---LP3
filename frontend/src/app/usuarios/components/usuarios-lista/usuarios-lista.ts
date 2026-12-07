@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { RouterLink } from '@angular/router';
 
-import { Usuario } from '../../models/usuario';
+import { UsuarioResumo } from '../../models/usuario';
 
 @Component({
   selector: 'app-usuarios-lista',
@@ -13,8 +13,8 @@ import { Usuario } from '../../models/usuario';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UsuariosLista {
-  readonly usuarios = input.required<Usuario[]>();
+  readonly usuarios = input.required<UsuarioResumo[]>();
   readonly contaId = input.required<number | undefined>();
   readonly excluindo = input(false);
-  readonly excluir = output<Usuario>();
+  readonly excluir = output<UsuarioResumo>();
 }

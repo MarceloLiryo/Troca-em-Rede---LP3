@@ -22,7 +22,7 @@ public class SegurancaConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .authorizeHttpRequests(acesso -> acesso
-                        .requestMatchers(HttpMethod.GET, "/api/categorias", "/api/sessao").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/categorias", "/api/sessao", "/api/catalogo").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/usuarios", "/api/sessao").permitAll()
                         .anyRequest().authenticated())
                 .csrf(csrf -> csrf.spa())

@@ -38,4 +38,20 @@
       <a mat-button routerLink="/usuarios/novo">Criar conta</a>
     </div>
   </form>
+  <div class="vitrine" [class.pausada]="pausado()">
+    <div class="orbita" aria-hidden="true">
+      <span class="setas material-icons-outlined">swap_horiz</span>
+      @for (par of trocas; track par; let i = $index) {
+        <div class="par" [style.animation-delay.s]="i * 4">
+          @for (icone of par; track icone) {
+            <span class="objeto material-icons-outlined">{{ icone }}</span>
+          }
+        </div>
+      }
+    </div>
+    <button mat-button type="button" class="controle" (click)="pausado.set(!pausado())"
+      [attr.aria-label]="pausado() ? 'Retomar animação de trocas' : 'Pausar animação de trocas'">
+      <span class="material-icons-outlined" aria-hidden="true">{{ pausado() ? 'play_arrow' : 'pause' }}</span>
+    </button>
+  </div>
 </main>

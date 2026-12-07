@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 import br.uneb.lp3.trocaemrede.dto.UsuarioCadastroDTO;
 import br.uneb.lp3.trocaemrede.dto.UsuarioDTO;
 import br.uneb.lp3.trocaemrede.dto.UsuarioEntradaDTO;
+import br.uneb.lp3.trocaemrede.dto.UsuarioResumoDTO;
 import br.uneb.lp3.trocaemrede.security.UsuarioAutenticado;
 import br.uneb.lp3.trocaemrede.service.UsuarioService;
 
@@ -38,7 +39,7 @@ public class UsuarioController {
     }
 
     @GetMapping
-    public List<UsuarioDTO> listar(@AuthenticationPrincipal UsuarioAutenticado conta) {
+    public List<UsuarioResumoDTO> listar(@AuthenticationPrincipal UsuarioAutenticado conta) {
         return usuarioService.listar(conta.getId());
     }
 

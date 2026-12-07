@@ -1,12 +1,15 @@
 # Troca em Rede 🌐
 
-Plataforma de Troca de Produtos Online desenvolvida para a AV4 de Linguagem de Programação III na UNEB. O projeto inclui página inicial, categorias, cadastro e gestão de contas com login.
+Plataforma de Troca de Produtos Online desenvolvida para a AV4 de Linguagem de Programação III na UNEB. O projeto inclui cadastro de contas, login, gestão de anúncios e catálogo público com busca e filtros.
 
 ## Estrutura
 
 - `frontend/src/app/inicio` contém a página inicial.
 - `frontend/src/app/categorias` contém o modelo e o serviço HTTP de categorias.
 - `frontend/src/app/usuarios` contém a listagem e o formulário de contas.
+- `frontend/src/app/itens` contém a listagem e o formulário de anúncios.
+- `frontend/src/app/catalogo` contém a busca pública de anúncios e seus filtros.
+- `frontend/src/app/propostas` contém o formulário de envio e o histórico de propostas.
 - `frontend/src/app/sessao` contém a tela de login, o serviço de sessão e o guard.
 - `frontend/src/app/shared` contém componentes usados em mais de uma página.
 - `backend/src/main/java/br/uneb/lp3/trocaemrede` organiza a API em `controller`, `service`, `repository`, `model` e `dto`.
@@ -36,7 +39,7 @@ Abra [http://localhost:4200](http://localhost:4200). Durante o desenvolvimento, 
 
 ## Login e sessão
 
-Clique em **Entrar** na página inicial. As contas fictícias `amanda@example.com` e `bruno@example.com` usam a senha `lp3-demo-2026`. Também é possível criar uma conta na tela de login.
+Clique em **Entrar** na página inicial. No perfil local `demo` (padrão), as contas fictícias `amanda@example.com` e `bruno@example.com` usam a senha `lp3demo`. A carga dessas contas só roda quando esse perfil está ativo. Também é possível criar uma conta na tela de login.
 
 | Método e rota | Resultado |
 | --- | --- |
@@ -52,7 +55,7 @@ A aplicação carrega cinco usuários fictícios na inicialização. O cadastro 
 
 | Método e rota | Resultado |
 | --- | --- |
-| `GET /api/usuarios` | Lista usuários em ordem alfabética. |
+| `GET /api/usuarios` | Lista ID, nome e cidade em ordem alfabética. Os contatos ficam na consulta individual do titular. |
 | `GET /api/usuarios/{id}` | Consulta um usuário. |
 | `POST /api/usuarios` | Cria um usuário e retorna `201` com a URL do novo registro em `Location`. |
 | `PUT /api/usuarios/{id}` | Atualiza um usuário existente. |
@@ -105,6 +108,94 @@ Exemplo de um objeto da lista retornada.
   "descricao": "Utensílios, decoração e itens de jardim."
 }
 ```
+
+## API de anúncios
+
+Entre como Amanda ou Bruno e abra **Meus anúncios**. Cada conta tem dois anúncios de teste no H2 e pode cadastrar outros.
+
+| Método e rota | Resultado |
+| --- | --- |
+| `GET /api/itens` | Lista os anúncios da conta conectada. |
+| `GET /api/itens/{id}` | Consulta um anúncio da conta conectada. |
+| `POST /api/itens` | Cria um anúncio disponível e retorna `201`. |
+| `PUT /api/itens/{id}` | Edita um anúncio disponível do próprio usuário. |
+| `DELETE /api/itens/{id}` | Exclui um anúncio disponível e retorna `204`. |
+
+Exemplo de JSON para cadastrar ou editar. Consulte `GET /api/categorias` para obter o ID da categoria. A foto é opcional e, quando informada, deve usar uma URL HTTP ou HTTPS.
+
+```json
+{
+  "titulo": "Teclado",
+  "descricao": "Acompanha caixa e manual.",
+  "categoriaId": 2,
+  "estadoConservacao": "BOM",
+  "fotoUrl": null
+}
+```
+
+O Spring usa a sessão para identificar o dono do anúncio. A API retorna `403` em tentativas de acessar anúncios alheios e `409` ao tentar editar ou excluir um anúncio reservado ou trocado. Os estados de conservação disponíveis são `NOVO`, `COMO_NOVO`, `BOM` e `REGULAR`.
+
+## API do catálogo
+
+Abra **Catálogo** no menu ou escolha uma categoria na página inicial. Os filtros também ficam na URL da página para manter a busca ao recarregar ou compartilhar o link.
+
+`GET /api/catalogo` é público e devolve apenas anúncios disponíveis, ordenados do mais recente para o mais antigo. Os filtros podem ser combinados.
+
+| Parâmetro | Comportamento |
+| --- | --- |
+| `busca` | Busca trecho do título ou da descrição, sem diferenciar maiúsculas de minúsculas. |
+| `categoriaId` | Restringe à categoria informada. |
+| `estadoConservacao` | Restringe a `NOVO`, `COMO_NOVO`, `BOM` ou `REGULAR`. |
+| `pagina` | Número da página, começando em `0`. |
+| `tamanho` | Anúncios por página. O padrão é seis e o máximo é 30. |
+
+```powershell
+Invoke-RestMethod 'http://localhost:8080/api/catalogo?busca=fone&estadoConservacao=BOM&pagina=0'
+```
+
+A resposta contém `itens`, `pagina`, `totalElementos`, `totalPaginas` e `itensPropriosIds`. O último campo indica quais itens da página pertencem à conta conectada e vem vazio sem login. A consulta aplica os filtros e a paginação no banco.
+
+## API de propostas
+
+Para testar pela interface, entre como Amanda, abra o **Catálogo** e escolha **Propor troca** na Mochila de lona de Bruno. É possível oferecer a Câmera analógica e a Coleção de romances na mesma proposta. A mensagem é opcional.
+
+| Método e rota | Resultado |
+| --- | --- |
+| `GET /api/catalogo/{id}` | Carrega o anúncio desejado no formulário. Exige login, item disponível e dono diferente da conta conectada. |
+| `POST /api/propostas` | Valida os itens e cria uma proposta pendente, retornando `201` com a proposta e seu status. |
+| `GET /api/propostas` | Retorna as propostas `enviadas` e `recebidas` pela conta conectada, da mais recente à mais antiga. |
+| `POST /api/propostas/{id}/aceite` | O dono do item desejado aceita, reserva os itens e recusa as propostas pendentes que usam algum deles. |
+| `POST /api/propostas/{id}/recusa` | O dono do item desejado recusa a proposta pendente. |
+| `POST /api/propostas/{id}/cancelamento` | Quem enviou a proposta pode cancelá-la enquanto estiver pendente. |
+| `POST /api/propostas/{id}/conclusao` | Um dos participantes confirma que a troca aceita aconteceu. Retorna `204`. |
+
+Exemplo de corpo JSON para enviar a proposta. Consulte o catálogo para obter o ID desejado e `GET /api/itens` para ver os IDs dos anúncios da conta conectada.
+
+```json
+{
+  "itemDesejadoId": 4,
+  "itensOfertadosIds": [1, 2],
+  "mensagem": "Você tem interesse nesses dois itens?"
+}
+```
+
+O Spring identifica o proponente pela sessão. O service exige pelo menos um item próprio disponível na oferta e verifica se o item desejado está disponível e pertence a outra pessoa. O envio salva os vínculos no H2 e mantém os anúncios disponíveis.
+
+Depois do envio, use **Ver minhas propostas** ou o menu **Propostas**. A proposta aparece em **Enviadas** para Amanda. Na conta do Bruno, ela aparece em **Recebidas**. As duas abas mostram os anúncios, a outra pessoa, a data, o status e a mensagem, quando houver. O histórico consulta os vínculos gravados no banco.
+
+### Da tela ao banco no aceite
+
+O histórico conserva os títulos dos anúncios no momento do envio. Se alguém editar o conteúdo de um anúncio, as propostas pendentes que o envolvem passam a **Desatualizada**. Para trocar nas novas condições, é preciso enviar outra proposta pelo catálogo.
+
+Em **Propostas → Recebidas**, Bruno escolhe **Aceitar** e confirma. O Angular envia o ID da proposta na URL. O `PropostaController` identifica Bruno pela sessão e chama `PropostaService.aceitar`. As três ações retornam `204` no sucesso, `403` para a pessoa sem permissão e `409` se a proposta já saiu de pendente.
+
+O serviço abre uma transação e bloqueia a linha de controle no H2 antes de ler a proposta. Confere quem recebeu a oferta, se ela está pendente e se todos os itens estão disponíveis. O JPA grava a proposta como aceita, os itens como reservados e as propostas pendentes concorrentes como recusadas. Se alguma gravação falhar, o banco desfaz todas. O Angular consulta o histórico novamente para exibir os estados gravados.
+
+Se outra requisição tentar aceitar uma proposta pela mesma mochila, ela aguarda a liberação da trava. Ao prosseguir, encontra sua proposta recusada e recebe `409`. O envio de propostas, a recusa, o cancelamento e a edição ou exclusão de anúncios usam a mesma trava. As consultas ao catálogo e ao histórico continuam livres.
+
+### Da tela ao banco na conclusão
+
+Para concluir uma troca, abra a proposta **Aceita** em **Enviadas** ou **Recebidas** e confirme **Concluir troca** após a entrega. O Angular envia o ID, o controller identifica a conta pela sessão e o serviço verifica a participação, o aceite e a reserva de todos os itens. Na mesma transação do H2, a proposta passa a `CONCLUIDA` e o item desejado e todos os ofertados passam a `TROCADO`. As duas contas veem o resultado no histórico. Uma segunda tentativa recebe `409`.
 
 ## Verificar
 
