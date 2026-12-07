@@ -24,6 +24,12 @@ export class Entrar {
   private readonly formBuilder = inject(NonNullableFormBuilder);
 
   protected readonly enviando = signal(false);
+  protected readonly pausado = signal(false);
+  protected readonly trocas = [
+    ['photo_camera', 'backpack'],
+    ['menu_book', 'headphones'],
+    ['directions_bike', 'sports_basketball'],
+  ];
   protected readonly erro = signal('');
   protected readonly form = this.formBuilder.group({
     email: ['', [Validators.required, Validators.email]],
