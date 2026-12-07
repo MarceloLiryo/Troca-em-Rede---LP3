@@ -85,6 +85,18 @@ public class PropostaTroca {
         return status;
     }
 
+    public void aceitar() {
+        status = StatusProposta.ACEITA;
+    }
+
+    public void recusar() {
+        status = StatusProposta.RECUSADA;
+    }
+
+    public void cancelar() {
+        status = StatusProposta.CANCELADA;
+    }
+
     public LocalDateTime getCriadaEm() {
         return criadaEm;
     }

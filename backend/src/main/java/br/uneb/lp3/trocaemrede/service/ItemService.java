@@ -22,6 +22,7 @@ import br.uneb.lp3.trocaemrede.model.Item;
 import br.uneb.lp3.trocaemrede.model.StatusItem;
 import br.uneb.lp3.trocaemrede.model.Usuario;
 import br.uneb.lp3.trocaemrede.repository.CategoriaRepository;
+import br.uneb.lp3.trocaemrede.repository.ControleTrocaRepository;
 import br.uneb.lp3.trocaemrede.repository.ItemRepository;
 import br.uneb.lp3.trocaemrede.repository.UsuarioRepository;
 
@@ -32,11 +33,14 @@ public class ItemService {
     private final ItemRepository itens;
     private final CategoriaRepository categorias;
     private final UsuarioRepository usuarios;
+    private final ControleTrocaRepository controle;
 
-    public ItemService(ItemRepository itens, CategoriaRepository categorias, UsuarioRepository usuarios) {
+    public ItemService(ItemRepository itens, CategoriaRepository categorias, UsuarioRepository usuarios,
+            ControleTrocaRepository controle) {
         this.itens = itens;
         this.categorias = categorias;
         this.usuarios = usuarios;
+        this.controle = controle;
     }
 
     public List<ItemDTO> listar(Long contaId) {
@@ -85,6 +89,7 @@ public class ItemService {
 
     @Transactional
     public ItemDTO atualizar(Long id, Long contaId, ItemEntradaDTO dados) {
+        controle.bloquear();
         Item item = buscarItemDoTitular(id, contaId);
         verificarDisponibilidade(item);
         Categoria categoria = buscarCategoria(dados.categoriaId());
@@ -95,6 +100,7 @@ public class ItemService {
 
     @Transactional
     public void excluir(Long id, Long contaId) {
+        controle.bloquear();
         Item item = buscarItemDoTitular(id, contaId);
         verificarDisponibilidade(item);
         try {

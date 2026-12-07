@@ -94,4 +94,8 @@ public class Item {
     public StatusItem getStatus() {
         return status;
     }
+
+    public void reservar() {
+        status = StatusItem.RESERVADO;
+    }
 }

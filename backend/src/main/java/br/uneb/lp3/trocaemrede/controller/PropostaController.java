@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -37,5 +38,23 @@ public class PropostaController {
     public PropostaDTO criar(@AuthenticationPrincipal UsuarioAutenticado conta,
             @RequestBody @Valid PropostaEntradaDTO dados) {
         return propostas.criar(conta.getId(), dados);
+    }
+
+    @PostMapping("/{id}/aceitar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void aceitar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado conta) {
+        propostas.aceitar(id, conta.getId());
+    }
+
+    @PostMapping("/{id}/recusar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void recusar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado conta) {
+        propostas.recusar(id, conta.getId());
+    }
+
+    @PostMapping("/{id}/cancelar")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancelar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado conta) {
+        propostas.cancelar(id, conta.getId());
     }
 }

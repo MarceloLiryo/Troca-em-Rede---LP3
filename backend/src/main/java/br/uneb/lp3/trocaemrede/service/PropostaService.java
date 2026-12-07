@@ -21,7 +21,9 @@ import br.uneb.lp3.trocaemrede.exception.RegistroNaoEncontradoException;
 import br.uneb.lp3.trocaemrede.model.Item;
 import br.uneb.lp3.trocaemrede.model.PropostaTroca;
 import br.uneb.lp3.trocaemrede.model.StatusItem;
+import br.uneb.lp3.trocaemrede.model.StatusProposta;
 import br.uneb.lp3.trocaemrede.model.Usuario;
+import br.uneb.lp3.trocaemrede.repository.ControleTrocaRepository;
 import br.uneb.lp3.trocaemrede.repository.ItemRepository;
 import br.uneb.lp3.trocaemrede.repository.PropostaRepository;
 import br.uneb.lp3.trocaemrede.repository.UsuarioRepository;
@@ -32,11 +34,14 @@ public class PropostaService {
     private final PropostaRepository propostas;
     private final ItemRepository itens;
     private final UsuarioRepository usuarios;
+    private final ControleTrocaRepository controle;
 
-    public PropostaService(PropostaRepository propostas, ItemRepository itens, UsuarioRepository usuarios) {
+    public PropostaService(PropostaRepository propostas, ItemRepository itens, UsuarioRepository usuarios,
+            ControleTrocaRepository controle) {
         this.propostas = propostas;
         this.itens = itens;
         this.usuarios = usuarios;
+        this.controle = controle;
     }
 
     @Transactional(readOnly = true)
@@ -58,6 +63,7 @@ public class PropostaService {
 
     @Transactional
     public PropostaDTO criar(Long contaId, PropostaEntradaDTO dados) {
+        controle.bloquear();
         Usuario proponente = usuarios.findById(contaId)
                 .orElseThrow(() -> new RegistroNaoEncontradoException("Usuário não encontrado."));
         Item desejado = itens.findById(dados.itemDesejadoId())
@@ -97,6 +103,59 @@ public class PropostaService {
 
         return new PropostaDTO(proposta.getId(), desejado.getId(), List.copyOf(ids), proposta.getMensagem(),
                 proposta.getStatus(), proposta.getCriadaEm());
+    }
+
+    @Transactional
+    public void aceitar(Long id, Long contaId) {
+        PropostaTroca proposta = buscarParaDecidir(id);
+        verificarDestinatario(proposta, contaId);
+        verificarPendente(proposta);
+
+        List<Item> envolvidos = new ArrayList<>(proposta.getItensOfertados());
+        envolvidos.add(proposta.getItemDesejado());
+        envolvidos.forEach(this::verificarDisponibilidade);
+
+        List<Long> ids = envolvidos.stream().map(Item::getId).toList();
+        List<PropostaTroca> concorrentes = propostas.buscarPendentesComItens(id, ids);
+        proposta.aceitar();
+        envolvidos.forEach(Item::reservar);
+        concorrentes.forEach(PropostaTroca::recusar);
+    }
+
+    @Transactional
+    public void recusar(Long id, Long contaId) {
+        PropostaTroca proposta = buscarParaDecidir(id);
+        verificarDestinatario(proposta, contaId);
+        verificarPendente(proposta);
+        proposta.recusar();
+    }
+
+    @Transactional
+    public void cancelar(Long id, Long contaId) {
+        PropostaTroca proposta = buscarParaDecidir(id);
+        if (!proposta.getProponente().getId().equals(contaId)) {
+            throw new AccessDeniedException("Somente quem enviou a proposta pode cancelá-la.");
+        }
+        verificarPendente(proposta);
+        proposta.cancelar();
+    }
+
+    private PropostaTroca buscarParaDecidir(Long id) {
+        controle.bloquear();
+        return propostas.findById(id)
+                .orElseThrow(() -> new RegistroNaoEncontradoException("Proposta não encontrada."));
+    }
+
+    private void verificarDestinatario(PropostaTroca proposta, Long contaId) {
+        if (!proposta.getItemDesejado().getProprietario().getId().equals(contaId)) {
+            throw new AccessDeniedException("Somente o dono do anúncio desejado pode responder à proposta.");
+        }
+    }
+
+    private void verificarPendente(PropostaTroca proposta) {
+        if (proposta.getStatus() != StatusProposta.PENDENTE) {
+            throw new ConflitoException("Esta proposta já deixou de estar pendente. Consulte o status no histórico.");
+        }
     }
 
     private void verificarDisponibilidade(Item item) {
