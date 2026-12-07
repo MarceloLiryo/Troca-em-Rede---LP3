@@ -22,6 +22,7 @@
 
     @if (enviada()) {
       <p role="status">Proposta enviada. Ela está pendente de resposta.</p>
+      <a matButton="filled" routerLink="/propostas">Ver minhas propostas</a>
     } @else if (disponiveis().length === 0) {
       <p role="status">Você precisa ter pelo menos um anúncio disponível para oferecer.</p>
       <a matButton="filled" routerLink="/itens/novo">Criar anúncio</a>

@@ -7,10 +7,32 @@ export interface PropostaEntrada {
   mensagem: string | null;
 }
 
+export type StatusProposta = 'PENDENTE';
+
 export interface Proposta extends PropostaEntrada {
   id: number;
-  status: 'PENDENTE';
+  status: StatusProposta;
   criadaEm: string;
+}
+
+interface AnuncioDaProposta {
+  id: number;
+  titulo: string;
+}
+
+export interface PropostaHistorico {
+  id: number;
+  outraPessoa: string;
+  itemDesejado: AnuncioDaProposta;
+  itensOfertados: AnuncioDaProposta[];
+  mensagem: string | null;
+  status: StatusProposta;
+  criadaEm: string;
+}
+
+export interface HistoricoPropostasDTO {
+  enviadas: PropostaHistorico[];
+  recebidas: PropostaHistorico[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -20,5 +42,9 @@ export class PropostaService {
 
   criar(dados: PropostaEntrada) {
     return this.http.post<Proposta>(this.api, dados);
+  }
+
+  listar() {
+    return this.http.get<HistoricoPropostasDTO>(this.api);
   }
 }

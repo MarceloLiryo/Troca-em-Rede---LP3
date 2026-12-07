@@ -9,7 +9,7 @@ Plataforma de Troca de Produtos Online desenvolvida para a AV4 de Linguagem de P
 - `frontend/src/app/usuarios` contém a listagem e o formulário de contas.
 - `frontend/src/app/itens` contém a listagem e o formulário de anúncios.
 - `frontend/src/app/catalogo` contém a busca pública de anúncios e seus filtros.
-- `frontend/src/app/propostas` contém o formulário de envio de propostas.
+- `frontend/src/app/propostas` contém o formulário de envio e o histórico de propostas.
 - `frontend/src/app/sessao` contém a tela de login, o serviço de sessão e o guard.
 - `frontend/src/app/shared` contém componentes usados em mais de uma página.
 - `backend/src/main/java/br/uneb/lp3/trocaemrede` organiza a API em `controller`, `service`, `repository`, `model` e `dto`.
@@ -163,6 +163,7 @@ Para testar pela interface, entre como Amanda, abra o **Catálogo** e escolha **
 | --- | --- |
 | `GET /api/catalogo/{id}` | Carrega o anúncio desejado no formulário. Exige login, item disponível e dono diferente da conta conectada. |
 | `POST /api/propostas` | Valida os itens e cria uma proposta pendente, retornando `201` com a proposta e seu status. |
+| `GET /api/propostas` | Retorna as propostas `enviadas` e `recebidas` pela conta conectada, da mais recente à mais antiga. |
 
 Exemplo de corpo JSON para enviar a proposta. Consulte o catálogo para obter o ID desejado e `GET /api/itens` para ver os IDs dos anúncios da conta conectada.
 
@@ -175,6 +176,8 @@ Exemplo de corpo JSON para enviar a proposta. Consulte o catálogo para obter o 
 ```
 
 O Spring identifica o proponente pela sessão. O service exige pelo menos um item próprio disponível na oferta e verifica se o item desejado está disponível e pertence a outra pessoa. O envio salva os vínculos no H2 e mantém os anúncios disponíveis.
+
+Depois do envio, use **Ver minhas propostas** ou o menu **Propostas**. A proposta aparece em **Enviadas** para Amanda. Na conta do Bruno, ela aparece em **Recebidas**. As duas abas mostram os anúncios, a outra pessoa, a data, o status e a mensagem, quando houver. O histórico consulta os vínculos gravados no banco.
 
 ## Verificar
 

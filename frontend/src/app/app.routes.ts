@@ -30,6 +30,16 @@ export const routes: Routes = [
     loadChildren: () => import('./itens/itens.routes').then((modulo) => modulo.itensRoutes),
   },
   {
+    path: 'propostas',
+    pathMatch: 'full',
+    canActivate: [sessaoGuard],
+    title: 'Minhas propostas | Troca em Rede',
+    loadComponent: () =>
+      import('./propostas/pages/historico-propostas/historico-propostas').then(
+        (modulo) => modulo.HistoricoPropostas,
+      ),
+  },
+  {
     path: 'propostas/nova/:id',
     canActivate: [sessaoGuard],
     title: 'Propor troca | Troca em Rede',
