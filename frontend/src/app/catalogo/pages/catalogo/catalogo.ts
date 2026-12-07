@@ -13,6 +13,7 @@ import { Categoria } from '../../../categorias/models/categoria';
 import { CategoriaService } from '../../../categorias/services/categoria-service';
 import { ItensLista } from '../../../itens/components/itens-lista/itens-lista';
 import { EstadoConservacao, estadosConservacao } from '../../../itens/models/item';
+import { SessaoService } from '../../../sessao/services/sessao-service';
 import { mensagemErroDaApi } from '../../../shared/http/mensagem-erro';
 import { CatalogoService, FiltrosCatalogo, PaginaCatalogo } from '../../services/catalogo-service';
 
@@ -39,6 +40,7 @@ export class Catalogo {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly atualizar = new Subject<void>();
+  protected readonly sessao = inject(SessaoService);
   private filtrosAtivos: FiltrosCatalogo = {
     busca: '',
     categoriaId: null,

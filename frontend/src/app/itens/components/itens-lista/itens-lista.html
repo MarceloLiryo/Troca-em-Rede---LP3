@@ -47,6 +47,16 @@
               Excluir
             </button>
           </mat-card-actions>
+        } @else if (permitePropor() && !itensPropriosIds().includes(item.id)) {
+          <mat-card-actions align="end">
+            <a
+              mat-button
+              [routerLink]="['/propostas', 'nova', item.id]"
+              queryParamsHandling="preserve"
+              [attr.aria-label]="'Propor troca por ' + item.titulo"
+              >Propor troca</a
+            >
+          </mat-card-actions>
         }
       </mat-card>
     </li>

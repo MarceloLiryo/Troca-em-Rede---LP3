@@ -15,6 +15,7 @@ export interface PaginaCatalogo {
   pagina: number;
   totalElementos: number;
   totalPaginas: number;
+  itensPropriosIds: number[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -34,5 +35,9 @@ export class CatalogoService {
       params = params.set('estadoConservacao', filtros.estadoConservacao);
     }
     return this.http.get<PaginaCatalogo>(this.api, { params });
+  }
+
+  buscarParaTroca(id: number) {
+    return this.http.get<Item>(`${this.api}/${id}`);
   }
 }

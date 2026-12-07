@@ -29,5 +29,12 @@ export const routes: Routes = [
     canActivateChild: [sessaoGuard],
     loadChildren: () => import('./itens/itens.routes').then((modulo) => modulo.itensRoutes),
   },
+  {
+    path: 'propostas/nova/:id',
+    canActivate: [sessaoGuard],
+    title: 'Propor troca | Troca em Rede',
+    loadComponent: () =>
+      import('./propostas/pages/nova-proposta/nova-proposta').then((modulo) => modulo.NovaProposta),
+  },
   { path: '**', redirectTo: '' },
 ];

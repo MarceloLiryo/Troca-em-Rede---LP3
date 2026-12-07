@@ -9,6 +9,7 @@ Plataforma de Troca de Produtos Online desenvolvida para a AV4 de Linguagem de P
 - `frontend/src/app/usuarios` contém a listagem e o formulário de contas.
 - `frontend/src/app/itens` contém a listagem e o formulário de anúncios.
 - `frontend/src/app/catalogo` contém a busca pública de anúncios e seus filtros.
+- `frontend/src/app/propostas` contém o formulário de envio de propostas.
 - `frontend/src/app/sessao` contém a tela de login, o serviço de sessão e o guard.
 - `frontend/src/app/shared` contém componentes usados em mais de uma página.
 - `backend/src/main/java/br/uneb/lp3/trocaemrede` organiza a API em `controller`, `service`, `repository`, `model` e `dto`.
@@ -152,7 +153,28 @@ Abra **Catálogo** no menu ou escolha uma categoria na página inicial. Os filtr
 Invoke-RestMethod 'http://localhost:8080/api/catalogo?busca=fone&estadoConservacao=BOM&pagina=0'
 ```
 
-A resposta contém `itens`, `pagina`, `totalElementos` e `totalPaginas`. A consulta aplica os filtros e a paginação no banco.
+A resposta contém `itens`, `pagina`, `totalElementos`, `totalPaginas` e `itensPropriosIds`. O último campo indica quais itens da página pertencem à conta conectada e vem vazio sem login. A consulta aplica os filtros e a paginação no banco.
+
+## API de propostas
+
+Para testar pela interface, entre como Amanda, abra o **Catálogo** e escolha **Propor troca** na Mochila de lona de Bruno. É possível oferecer a Câmera analógica e a Coleção de romances na mesma proposta. A mensagem é opcional.
+
+| Método e rota | Resultado |
+| --- | --- |
+| `GET /api/catalogo/{id}` | Carrega o anúncio desejado no formulário. Exige login, item disponível e dono diferente da conta conectada. |
+| `POST /api/propostas` | Valida os itens e cria uma proposta pendente, retornando `201` com a proposta e seu status. |
+
+Exemplo de corpo JSON para enviar a proposta. Consulte o catálogo para obter o ID desejado e `GET /api/itens` para ver os IDs dos anúncios da conta conectada.
+
+```json
+{
+  "itemDesejadoId": 4,
+  "itensOfertadosIds": [1, 2],
+  "mensagem": "Você tem interesse nesses dois itens?"
+}
+```
+
+O Spring identifica o proponente pela sessão. O service exige pelo menos um item próprio disponível na oferta e verifica se o item desejado está disponível e pertence a outra pessoa. O envio salva os vínculos no H2 e mantém os anúncios disponíveis.
 
 ## Verificar
 

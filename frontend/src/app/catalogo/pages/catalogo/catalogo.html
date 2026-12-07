@@ -56,7 +56,11 @@
         {{ pagina.totalElementos }}
         {{ pagina.totalElementos === 1 ? 'anúncio encontrado' : 'anúncios encontrados' }}
       </p>
-      <app-itens-lista [itens]="pagina.itens" />
+      <app-itens-lista
+        [itens]="pagina.itens"
+        [permitePropor]="sessao.conta() !== null"
+        [itensPropriosIds]="pagina.itensPropriosIds"
+      />
     } @else {
       <p class="total" role="status">Nenhum anúncio encontrado para esta busca.</p>
     }

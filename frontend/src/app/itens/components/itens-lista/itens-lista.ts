@@ -15,6 +15,8 @@ import { estadosConservacao, Item, statusItem } from '../../models/item';
 export class ItensLista {
   readonly itens = input.required<Item[]>();
   readonly permiteGerenciar = input(false);
+  readonly permitePropor = input(false);
+  readonly itensPropriosIds = input<number[]>([]);
   readonly excluindo = input(false);
   readonly excluir = output<Item>();
 
