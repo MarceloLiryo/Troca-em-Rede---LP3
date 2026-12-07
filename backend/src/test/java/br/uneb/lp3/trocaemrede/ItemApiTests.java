@@ -11,36 +11,25 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.List;
 
-import jakarta.servlet.http.Cookie;
 
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-class ItemApiTests {
-
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private JdbcTemplate banco;
+class ItemApiTests extends ApiAutenticadaTest {
 
     @Test
     void gerenciaAnuncioDoTitularEProtegeEstadoEProprietario() throws Exception {
         mockMvc.perform(get("/api/itens"))
                 .andExpect(status().isUnauthorized());
 
-        MockHttpSession amanda = entrar("amanda@example.com");
-        MockHttpSession bruno = entrar("bruno@example.com");
+        MockHttpSession amanda = entrarDemonstracao("amanda@example.com");
+        MockHttpSession bruno = entrarDemonstracao("bruno@example.com");
         int categoriaId = categoriaId();
         String local = mockMvc.perform(comCsrf(post("/api/itens")).session(amanda)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -138,7 +127,7 @@ class ItemApiTests {
 
     @Test
     void validaFormularioECategoria() throws Exception {
-        MockHttpSession amanda = entrar("amanda@example.com");
+        MockHttpSession amanda = entrarDemonstracao("amanda@example.com");
         mockMvc.perform(comCsrf(post("/api/itens")).session(amanda)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(dados(" ", categoriaId(), "arquivo.jpg")))
@@ -155,18 +144,6 @@ class ItemApiTests {
     private int categoriaId() throws Exception {
         return JsonPath.read(mockMvc.perform(get("/api/categorias"))
                 .andReturn().getResponse().getContentAsString(), "$[0].id");
-    }
-
-    private MockHttpSession entrar(String email) throws Exception {
-        return (MockHttpSession) mockMvc.perform(comCsrf(post("/api/sessao"))
-                        .param("email", email).param("senha", "lp3-demo-2026"))
-                .andExpect(status().isNoContent())
-                .andReturn().getRequest().getSession(false);
-    }
-
-    private MockHttpServletRequestBuilder comCsrf(MockHttpServletRequestBuilder requisicao) throws Exception {
-        Cookie token = mockMvc.perform(get("/api/sessao")).andReturn().getResponse().getCookie("XSRF-TOKEN");
-        return requisicao.cookie(token).header("X-XSRF-TOKEN", token.getValue());
     }
 
     private String dados(String titulo, int categoriaId, String fotoUrl) {

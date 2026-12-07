@@ -4,12 +4,14 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.uneb.lp3.trocaemrede.dto.HistoricoPropostasDTO;
 import br.uneb.lp3.trocaemrede.dto.PropostaDTO;
 import br.uneb.lp3.trocaemrede.dto.PropostaEntradaDTO;
 import br.uneb.lp3.trocaemrede.security.UsuarioAutenticado;
@@ -23,6 +25,11 @@ public class PropostaController {
 
     public PropostaController(PropostaService propostas) {
         this.propostas = propostas;
+    }
+
+    @GetMapping
+    public HistoricoPropostasDTO listar(@AuthenticationPrincipal UsuarioAutenticado conta) {
+        return propostas.listar(conta.getId());
     }
 
     @PostMapping

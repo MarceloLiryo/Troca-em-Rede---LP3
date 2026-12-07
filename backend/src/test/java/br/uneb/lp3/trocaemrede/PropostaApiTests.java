@@ -1,6 +1,8 @@
 package br.uneb.lp3.trocaemrede;
 
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -8,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import jakarta.persistence.EntityManager;
-import jakarta.servlet.http.Cookie;
 
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
@@ -16,29 +17,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
-class PropostaApiTests {
-
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private JdbcTemplate banco;
+class PropostaApiTests extends ApiAutenticadaTest {
 
     @Autowired
     private EntityManager entidades;
 
     @Test
     void gravaPropostaPendenteComDoisItensSemReserva() throws Exception {
-        MockHttpSession amanda = entrar("amanda@example.com");
+        MockHttpSession amanda = entrarDemonstracao("amanda@example.com");
         long desejado = item("Mochila de lona");
         long camera = item("Câmera analógica");
         long livros = item("Coleção de romances");
@@ -76,7 +69,7 @@ class PropostaApiTests {
         long desejado = item("Mochila de lona");
         long camera = item("Câmera analógica");
         long fones = item("Fones de ouvido");
-        MockHttpSession amanda = entrar("amanda@example.com");
+        MockHttpSession amanda = entrarDemonstracao("amanda@example.com");
 
         mockMvc.perform(requisicao(desejado, Long.toString(camera)))
                 .andExpect(status().isUnauthorized());
@@ -105,6 +98,51 @@ class PropostaApiTests {
         assertEquals(0, banco.queryForObject("SELECT COUNT(*) FROM propostas", Integer.class));
     }
 
+    @Test
+    void listaSomentePropostasEnviadasERecebidasDaConta() throws Exception {
+        mockMvc.perform(get("/api/propostas"))
+                .andExpect(status().isUnauthorized());
+
+        MockHttpSession amanda = entrarDemonstracao("amanda@example.com");
+        MockHttpSession bruno = entrarDemonstracao("bruno@example.com");
+        MockHttpSession camila = entrarDemonstracao("camila@example.com");
+
+        long mochila = item("Mochila de lona");
+        long fones = item("Fones de ouvido");
+        long camera = item("Câmera analógica");
+        long livros = item("Coleção de romances");
+
+        mockMvc.perform(requisicao(mochila, camera + "," + livros).session(amanda))
+                .andExpect(status().isCreated());
+        mockMvc.perform(requisicao(fones, Long.toString(camera)).session(amanda))
+                .andExpect(status().isCreated());
+        mockMvc.perform(requisicao(camera, Long.toString(fones)).session(bruno))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/propostas").session(amanda))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enviadas[*].itemDesejado.titulo", contains("Fones de ouvido", "Mochila de lona")))
+                .andExpect(jsonPath("$.enviadas[1].itensOfertados[*].titulo",
+                        containsInAnyOrder("Câmera analógica", "Coleção de romances")))
+                .andExpect(jsonPath("$.enviadas[1].status").value("PENDENTE"))
+                .andExpect(jsonPath("$.enviadas[1].mensagem").value("Vamos trocar?"))
+                .andExpect(jsonPath("$.enviadas[1].criadaEm").isString())
+                .andExpect(jsonPath("$.enviadas[1].outraPessoa").value("Bruno Rocha"))
+                .andExpect(jsonPath("$.recebidas[*].itemDesejado.titulo", contains("Câmera analógica")));
+
+        mockMvc.perform(get("/api/propostas").session(bruno))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enviadas", hasSize(1)))
+                .andExpect(jsonPath("$.recebidas", hasSize(2)))
+                .andExpect(jsonPath("$.recebidas[1].outraPessoa").value("Amanda Lima"));
+
+        Long amandaId = banco.queryForObject("SELECT id FROM usuarios WHERE email = ?", Long.class, "amanda@example.com");
+        mockMvc.perform(get("/api/propostas").session(camila).param("contaId", amandaId.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.enviadas", hasSize(0)))
+                .andExpect(jsonPath("$.recebidas", hasSize(0)));
+    }
+
     private long item(String titulo) {
         return banco.queryForObject("SELECT id FROM itens WHERE titulo = ?", Long.class, titulo);
     }
@@ -114,17 +152,5 @@ class PropostaApiTests {
                 {"itemDesejadoId":%d,"itensOfertadosIds":[%s],"mensagem":" Vamos trocar? ",
                  "proponenteId":9999,"status":"ACEITA"}
                 """.formatted(desejado, ofertados));
-    }
-
-    private MockHttpSession entrar(String email) throws Exception {
-        return (MockHttpSession) mockMvc.perform(comCsrf(post("/api/sessao"))
-                        .param("email", email).param("senha", "lp3-demo-2026"))
-                .andExpect(status().isNoContent())
-                .andReturn().getRequest().getSession(false);
-    }
-
-    private MockHttpServletRequestBuilder comCsrf(MockHttpServletRequestBuilder requisicao) throws Exception {
-        Cookie token = mockMvc.perform(get("/api/sessao")).andReturn().getResponse().getCookie("XSRF-TOKEN");
-        return requisicao.cookie(token).header("X-XSRF-TOKEN", token.getValue());
     }
 }

@@ -9,28 +9,21 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import jakarta.servlet.http.Cookie;
-
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-class UsuarioApiTests {
-
-    @Autowired
-    private MockMvc mockMvc;
+class UsuarioApiTests extends ApiAutenticadaTest {
 
     @Test
     void cadastraConsultaAtualizaEExcluiPropriaConta() throws Exception {
         String email = "rita@example.com";
+        int totalInicial = banco.queryForObject("SELECT COUNT(*) FROM usuarios", Integer.class);
         String local = mockMvc.perform(comCsrf(post("/api/usuarios"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cadastro("Rita Porto", "RITA@example.com")))
@@ -52,20 +45,20 @@ class UsuarioApiTests {
                 .andExpect(jsonPath("$.nome").value("Rita Alves"));
 
         mockMvc.perform(get("/api/usuarios").session(sessao))
-                .andExpect(jsonPath("$", hasSize(6)));
+                .andExpect(jsonPath("$", hasSize(totalInicial + 1)));
 
         mockMvc.perform(comCsrf(delete(local)).session(sessao))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/sessao"))
                 .andExpect(status().isNoContent());
-        mockMvc.perform(comCsrf(post("/api/sessao")).param("email", email).param("senha", "lp3-demo-2026"))
+        mockMvc.perform(comCsrf(post("/api/sessao")).param("email", email).param("senha", SENHA_TESTE))
                 .andExpect(status().isUnauthorized());
     }
 
     @Test
     void trataDadosInvalidosEEmailDuplicado() throws Exception {
-        MockHttpSession sessao = entrar("amanda@example.com");
+        MockHttpSession sessao = entrarDemonstracao("amanda@example.com");
 
         mockMvc.perform(get("/api/usuarios/-1").session(sessao))
                 .andExpect(status().isBadRequest())
@@ -95,13 +88,13 @@ class UsuarioApiTests {
     void protegeContaComSessaoECsrf() throws Exception {
         mockMvc.perform(get("/api/usuarios"))
                 .andExpect(status().isUnauthorized());
-        mockMvc.perform(post("/api/sessao").param("email", "amanda@example.com").param("senha", "lp3-demo-2026"))
+        mockMvc.perform(post("/api/sessao").param("email", "amanda@example.com").param("senha", SENHA_TESTE))
                 .andExpect(status().isForbidden());
         mockMvc.perform(comCsrf(post("/api/sessao")).param("email", "amanda@example.com").param("senha", "errada"))
                 .andExpect(status().isUnauthorized());
 
-        MockHttpSession amanda = entrar("amanda@example.com");
-        MockHttpSession bruno = entrar("bruno@example.com");
+        MockHttpSession amanda = entrarDemonstracao("amanda@example.com");
+        MockHttpSession bruno = entrarDemonstracao("bruno@example.com");
 
         mockMvc.perform(get("/api/sessao").session(amanda))
                 .andExpect(status().isOk())
@@ -123,22 +116,10 @@ class UsuarioApiTests {
                 .andExpect(jsonPath("$.email").value("bruno@example.com"));
     }
 
-    private MockHttpSession entrar(String email) throws Exception {
-        return (MockHttpSession) mockMvc.perform(comCsrf(post("/api/sessao"))
-                        .param("email", email).param("senha", "lp3-demo-2026"))
-                .andExpect(status().isNoContent())
-                .andReturn().getRequest().getSession(false);
-    }
-
-    private MockHttpServletRequestBuilder comCsrf(MockHttpServletRequestBuilder requisicao) throws Exception {
-        Cookie token = mockMvc.perform(get("/api/sessao")).andReturn().getResponse().getCookie("XSRF-TOKEN");
-        return requisicao.cookie(token).header("X-XSRF-TOKEN", token.getValue());
-    }
-
     private String cadastro(String nome, String email) {
         return """
-                {"dados":%s,"senha":"lp3-demo-2026"}
-                """.formatted(dados(nome, email));
+                {"dados":%s,"senha":"%s"}
+                """.formatted(dados(nome, email), SENHA_TESTE);
     }
 
     private String dados(String nome, String email) {

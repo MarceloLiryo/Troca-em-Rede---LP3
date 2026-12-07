@@ -1,5 +1,7 @@
 package br.uneb.lp3.trocaemrede.service;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -9,8 +11,11 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.uneb.lp3.trocaemrede.dto.HistoricoPropostasDTO;
 import br.uneb.lp3.trocaemrede.dto.PropostaDTO;
 import br.uneb.lp3.trocaemrede.dto.PropostaEntradaDTO;
+import br.uneb.lp3.trocaemrede.dto.PropostaHistoricoDTO;
+import br.uneb.lp3.trocaemrede.dto.PropostaHistoricoDTO.Anuncio;
 import br.uneb.lp3.trocaemrede.exception.ConflitoException;
 import br.uneb.lp3.trocaemrede.exception.RegistroNaoEncontradoException;
 import br.uneb.lp3.trocaemrede.model.Item;
@@ -32,6 +37,23 @@ public class PropostaService {
         this.propostas = propostas;
         this.itens = itens;
         this.usuarios = usuarios;
+    }
+
+    @Transactional(readOnly = true)
+    public HistoricoPropostasDTO listar(Long contaId) {
+        List<PropostaHistoricoDTO> enviadas = new ArrayList<>();
+        List<PropostaHistoricoDTO> recebidas = new ArrayList<>();
+
+        for (PropostaTroca proposta : propostas
+                .findByProponente_IdOrItemDesejado_Proprietario_IdOrderByCriadaEmDescIdDesc(contaId, contaId)) {
+            if (proposta.getProponente().getId().equals(contaId)) {
+                enviadas.add(resumir(proposta, proposta.getItemDesejado().getProprietario().getNome()));
+            } else {
+                recebidas.add(resumir(proposta, proposta.getProponente().getNome()));
+            }
+        }
+
+        return new HistoricoPropostasDTO(enviadas, recebidas);
     }
 
     @Transactional
@@ -81,5 +103,15 @@ public class PropostaService {
         if (item.getStatus() != StatusItem.DISPONIVEL) {
             throw new ConflitoException("Todos os anúncios da proposta precisam estar disponíveis.");
         }
+    }
+
+    private PropostaHistoricoDTO resumir(PropostaTroca proposta, String outraPessoa) {
+        Item desejado = proposta.getItemDesejado();
+        List<Anuncio> ofertados = proposta.getItensOfertados().stream()
+                .sorted(Comparator.comparing(Item::getId))
+                .map(item -> new Anuncio(item.getId(), item.getTitulo()))
+                .toList();
+        return new PropostaHistoricoDTO(proposta.getId(), outraPessoa, new Anuncio(desejado.getId(), desejado.getTitulo()),
+                ofertados, proposta.getMensagem(), proposta.getStatus(), proposta.getCriadaEm());
     }
 }
