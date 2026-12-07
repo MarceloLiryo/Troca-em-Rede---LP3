@@ -11,14 +11,30 @@
       </a>
     </div>
 
-    <img
-      class="apresentacao-foto"
-      src="imagens/objetos-para-troca.webp"
-      alt="Mochila, câmera, livros e fones de ouvido sobre uma mesa."
-      width="1200"
-      height="800"
-      fetchpriority="high"
-    />
+    <div class="apresentacao-fotos" [class.pausadas]="fotosPausadas()">
+      @for (foto of fotos; track foto; let i = $index) {
+        <img
+          class="apresentacao-foto"
+          [class.ativa]="fotoAtual() === i"
+          [src]="foto"
+          [attr.fetchpriority]="i === 0 ? 'high' : 'low'"
+          alt=""
+          width="1200"
+          height="800"
+        />
+      }
+      <button
+        mat-icon-button
+        type="button"
+        class="controle-fotos"
+        [attr.aria-label]="fotosPausadas() ? 'Retomar animação das fotos' : 'Pausar animação das fotos'"
+        (click)="fotosPausadas.set(!fotosPausadas())"
+      >
+        <mat-icon fontSet="material-icons-outlined" aria-hidden="true">
+          {{ fotosPausadas() ? 'play_arrow' : 'pause' }}
+        </mat-icon>
+      </button>
+    </div>
   </section>
 
   <section id="categorias" class="categorias" aria-labelledby="titulo-categorias">

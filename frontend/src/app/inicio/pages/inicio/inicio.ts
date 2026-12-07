@@ -1,11 +1,12 @@
 import { AsyncPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { RouterLink } from '@angular/router';
-import { catchError, map, of, startWith, Subject, switchMap } from 'rxjs';
+import { catchError, interval, map, of, startWith, Subject, switchMap } from 'rxjs';
 
 import { Categoria } from '../../../categorias/models/categoria';
 import { CategoriaService } from '../../../categorias/services/categoria-service';
@@ -31,6 +32,14 @@ export class Inicio {
   private readonly categoriaService = inject(CategoriaService);
   private readonly atualizarCategorias = new Subject<void>();
 
+  protected readonly fotos = [
+    'imagens/objetos-para-troca.webp',
+    'imagens/trocas-casa-e-jardim.webp',
+    'imagens/trocas-esporte-e-lazer.webp',
+  ];
+  protected readonly fotoAtual = signal(0);
+  protected readonly fotosPausadas = signal(false);
+
   protected readonly icones: Partial<Record<string, string>> = {
     CASA_E_JARDIM: 'yard',
     ELETRONICOS: 'headphones',
@@ -49,6 +58,16 @@ export class Inicio {
       ),
     ),
   );
+
+  constructor() {
+    interval(7000)
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        if (!this.fotosPausadas()) {
+          this.fotoAtual.update((indice) => (indice + 1) % this.fotos.length);
+        }
+      });
+  }
 
   protected recarregarCategorias(): void {
     this.atualizarCategorias.next();
