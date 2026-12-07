@@ -29,21 +29,6 @@ h2 {
   font-weight: 700;
 }
 
-dl {
-  display: grid;
-  gap: 0.5rem;
-  margin: 1rem 0 0;
-}
-
-dt {
-  color: var(--texto-secundario);
-  font-size: 0.875rem;
-}
-
-dd {
-  margin: 0;
-}
-
 mat-card-actions {
   margin-block-start: auto;
 }

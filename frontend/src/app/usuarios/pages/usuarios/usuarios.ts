@@ -11,7 +11,7 @@ import { Confirmacao, DadosConfirmacao } from '../../../shared/components/confir
 import { mensagemErroDaApi } from '../../../shared/http/mensagem-erro';
 import { SessaoService } from '../../../sessao/services/sessao-service';
 import { UsuariosLista } from '../../components/usuarios-lista/usuarios-lista';
-import { Usuario } from '../../models/usuario';
+import { UsuarioResumo } from '../../models/usuario';
 import { UsuarioService } from '../../services/usuario-service';
 
 @Component({
@@ -36,7 +36,7 @@ export class Usuarios {
   private readonly router = inject(Router);
   protected readonly sessao = inject(SessaoService);
 
-  protected readonly usuarios = signal<Usuario[]>([]);
+  protected readonly usuarios = signal<UsuarioResumo[]>([]);
   protected readonly carregando = signal(false);
   protected readonly excluindo = signal(false);
   protected readonly erroLista = signal('');
@@ -62,7 +62,7 @@ export class Usuarios {
       });
   }
 
-  protected confirmarExclusao(usuario: Usuario): void {
+  protected confirmarExclusao(usuario: UsuarioResumo): void {
     this.erroExclusao.set('');
     this.dialog
       .open<Confirmacao, DadosConfirmacao, boolean>(Confirmacao, {

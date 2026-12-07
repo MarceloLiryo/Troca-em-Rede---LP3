@@ -8,3 +8,5 @@ export interface UsuarioEntrada {
 export interface Usuario extends UsuarioEntrada {
   id: number;
 }
+
+export type UsuarioResumo = Pick<Usuario, 'id' | 'nome' | 'cidade'>;

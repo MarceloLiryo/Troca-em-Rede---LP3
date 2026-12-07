@@ -45,6 +45,8 @@ class UsuarioApiTests extends ApiAutenticadaTest {
                 .andExpect(jsonPath("$.nome").value("Rita Alves"));
 
         mockMvc.perform(get("/api/usuarios").session(sessao))
+                .andExpect(jsonPath("$[*].email").isEmpty())
+                .andExpect(jsonPath("$[*].telefone").isEmpty())
                 .andExpect(jsonPath("$", hasSize(totalInicial + 1)));
 
         mockMvc.perform(comCsrf(delete(local)).session(sessao))

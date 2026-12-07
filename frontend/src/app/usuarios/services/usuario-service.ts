@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 
-import { Usuario, UsuarioEntrada } from '../models/usuario';
+import { Usuario, UsuarioEntrada, UsuarioResumo } from '../models/usuario';
 
 @Injectable({ providedIn: 'root' })
 export class UsuarioService {
@@ -9,7 +9,7 @@ export class UsuarioService {
   private readonly api = '/api/usuarios';
 
   listar() {
-    return this.http.get<Usuario[]>(this.api);
+    return this.http.get<UsuarioResumo[]>(this.api);
   }
 
   buscar(id: number) {

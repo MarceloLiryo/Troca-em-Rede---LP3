@@ -14,6 +14,7 @@ import br.uneb.lp3.trocaemrede.dto.SessaoDTO;
 import br.uneb.lp3.trocaemrede.dto.UsuarioCadastroDTO;
 import br.uneb.lp3.trocaemrede.dto.UsuarioDTO;
 import br.uneb.lp3.trocaemrede.dto.UsuarioEntradaDTO;
+import br.uneb.lp3.trocaemrede.dto.UsuarioResumoDTO;
 import br.uneb.lp3.trocaemrede.exception.ConflitoException;
 import br.uneb.lp3.trocaemrede.exception.RegistroNaoEncontradoException;
 import br.uneb.lp3.trocaemrede.model.Usuario;
@@ -31,10 +32,10 @@ public class UsuarioService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public List<UsuarioDTO> listar(Long contaId) {
+    public List<UsuarioResumoDTO> listar(Long contaId) {
         buscarEntidade(contaId);
         return usuarioRepository.findAllByOrderByNomeAscIdAsc().stream()
-                .map(this::paraDTO)
+                .map(usuario -> new UsuarioResumoDTO(usuario.getId(), usuario.getNome(), usuario.getCidade()))
                 .toList();
     }
 
