@@ -53,6 +53,7 @@ class DecisaoPropostaTests extends ApiAutenticadaTest {
     @AfterEach
     void limparBancoDeTeste() {
         banco.update("DELETE FROM proposta_itens_ofertados");
+        banco.update("DELETE FROM proposta_titulos");
         banco.update("DELETE FROM propostas");
         banco.update("UPDATE itens SET status = 'DISPONIVEL'");
     }

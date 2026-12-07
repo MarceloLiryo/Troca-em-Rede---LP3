@@ -24,5 +24,6 @@ export class PropostasLista {
     RECUSADA: 'Recusada',
     CANCELADA: 'Cancelada',
     CONCLUIDA: 'Concluída',
+    DESATUALIZADA: 'Desatualizada',
   };
 }

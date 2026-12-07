@@ -2,11 +2,15 @@ package br.uneb.lp3.trocaemrede.model;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.CollectionTable;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -18,6 +22,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.Table;
 
 @Entity
@@ -42,6 +47,12 @@ public class PropostaTroca {
             inverseJoinColumns = @JoinColumn(name = "item_id"))
     private Set<Item> itensOfertados = new LinkedHashSet<>();
 
+    @ElementCollection
+    @CollectionTable(name = "proposta_titulos", joinColumns = @JoinColumn(name = "proposta_id"))
+    @MapKeyColumn(name = "item_id")
+    @Column(name = "titulo", nullable = false, length = 120)
+    private Map<Long, String> titulosNoEnvio = new HashMap<>();
+
     @Column(length = 500)
     private String mensagem;
 
@@ -59,6 +70,9 @@ public class PropostaTroca {
         this.proponente = proponente;
         this.itemDesejado = itemDesejado;
         this.itensOfertados.addAll(itensOfertados);
+        for (Item item : itensEnvolvidos()) {
+            titulosNoEnvio.put(item.getId(), item.getTitulo());
+        }
         this.mensagem = mensagem;
     }
 
@@ -100,6 +114,14 @@ public class PropostaTroca {
 
     public void concluir() {
         status = StatusProposta.CONCLUIDA;
+    }
+
+    public void desatualizar() {
+        status = StatusProposta.DESATUALIZADA;
+    }
+
+    public String tituloNoEnvio(Item item) {
+        return titulosNoEnvio.getOrDefault(item.getId(), item.getTitulo());
     }
 
     public List<Item> itensEnvolvidos() {

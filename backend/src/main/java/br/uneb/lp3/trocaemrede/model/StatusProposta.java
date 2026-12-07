@@ -5,5 +5,6 @@ public enum StatusProposta {
     ACEITA,
     RECUSADA,
     CANCELADA,
-    CONCLUIDA
+    CONCLUIDA,
+    DESATUALIZADA
 }

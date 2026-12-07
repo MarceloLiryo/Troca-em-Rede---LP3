@@ -19,11 +19,13 @@ import br.uneb.lp3.trocaemrede.exception.RegistroNaoEncontradoException;
 import br.uneb.lp3.trocaemrede.model.Categoria;
 import br.uneb.lp3.trocaemrede.model.EstadoConservacao;
 import br.uneb.lp3.trocaemrede.model.Item;
+import br.uneb.lp3.trocaemrede.model.PropostaTroca;
 import br.uneb.lp3.trocaemrede.model.StatusItem;
 import br.uneb.lp3.trocaemrede.model.Usuario;
 import br.uneb.lp3.trocaemrede.repository.CategoriaRepository;
 import br.uneb.lp3.trocaemrede.repository.ControleTrocaRepository;
 import br.uneb.lp3.trocaemrede.repository.ItemRepository;
+import br.uneb.lp3.trocaemrede.repository.PropostaRepository;
 import br.uneb.lp3.trocaemrede.repository.UsuarioRepository;
 
 @Service
@@ -34,13 +36,15 @@ public class ItemService {
     private final CategoriaRepository categorias;
     private final UsuarioRepository usuarios;
     private final ControleTrocaRepository controle;
+    private final PropostaRepository propostas;
 
     public ItemService(ItemRepository itens, CategoriaRepository categorias, UsuarioRepository usuarios,
-            ControleTrocaRepository controle) {
+            ControleTrocaRepository controle, PropostaRepository propostas) {
         this.itens = itens;
         this.categorias = categorias;
         this.usuarios = usuarios;
         this.controle = controle;
+        this.propostas = propostas;
     }
 
     public List<ItemDTO> listar(Long contaId) {
@@ -92,10 +96,15 @@ public class ItemService {
         controle.bloquear();
         Item item = buscarItemDoTitular(id, contaId);
         verificarDisponibilidade(item);
+        ItemDTO anterior = paraDTO(item);
         Categoria categoria = buscarCategoria(dados.categoriaId());
         item.atualizarDados(dados.titulo().strip(), dados.descricao().strip(), categoria,
                 dados.estadoConservacao(), normalizarFoto(dados.fotoUrl()));
-        return paraDTO(item);
+        ItemDTO atualizado = paraDTO(item);
+        if (!anterior.equals(atualizado)) {
+            propostas.buscarPendentesComItens(List.of(id)).forEach(PropostaTroca::desatualizar);
+        }
+        return atualizado;
     }
 
     @Transactional

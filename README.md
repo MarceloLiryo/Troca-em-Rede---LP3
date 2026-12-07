@@ -185,6 +185,8 @@ Depois do envio, use **Ver minhas propostas** ou o menu **Propostas**. A propost
 
 ### Da tela ao banco no aceite
 
+O histórico conserva os títulos dos anúncios no momento do envio. Se alguém editar o conteúdo de um anúncio, as propostas pendentes que o envolvem passam a **Desatualizada**. Para trocar nas novas condições, é preciso enviar outra proposta pelo catálogo.
+
 Em **Propostas → Recebidas**, Bruno escolhe **Aceitar** e confirma. O Angular envia o ID da proposta na URL. O `PropostaController` identifica Bruno pela sessão e chama `PropostaService.aceitar`. As três ações retornam `204` no sucesso, `403` para a pessoa sem permissão e `409` se a proposta já saiu de pendente.
 
 O serviço abre uma transação e bloqueia a linha de controle no H2 antes de ler a proposta. Confere quem recebeu a oferta, se ela está pendente e se todos os itens estão disponíveis. O JPA grava a proposta como aceita, os itens como reservados e as propostas pendentes concorrentes como recusadas. Se alguma gravação falhar, o banco desfaz todas. O Angular consulta o histórico novamente para exibir os estados gravados.

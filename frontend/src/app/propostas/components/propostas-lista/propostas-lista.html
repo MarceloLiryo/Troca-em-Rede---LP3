@@ -18,6 +18,9 @@
           </mat-card-header>
 
           <mat-card-content>
+            @if (proposta.status === 'DESATUALIZADA') {
+              <p>Um dos anúncios mudou após o envio. Consulte o catálogo para fazer uma nova proposta.</p>
+            }
             <p class="data">
               <time [attr.datetime]="proposta.criadaEm">{{
                 proposta.criadaEm | date: "dd/MM/yyyy 'às' HH:mm"

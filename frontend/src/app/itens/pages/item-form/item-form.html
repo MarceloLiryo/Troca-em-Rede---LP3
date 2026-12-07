@@ -67,6 +67,9 @@
       }
 
       <div class="acoes linha">
+        @if (editando()) {
+          <p>Alterar o anúncio encerra as propostas pendentes que usam este item.</p>
+        }
         <a mat-button routerLink="/itens">Cancelar</a>
         <button matButton="filled" type="submit" [disabled]="form.invalid || salvando()">
           {{ salvando() ? 'Salvando…' : 'Salvar' }}

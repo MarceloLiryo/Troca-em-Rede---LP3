@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -141,6 +142,34 @@ class PropostaApiTests extends ApiAutenticadaTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.enviadas", hasSize(0)))
                 .andExpect(jsonPath("$.recebidas", hasSize(0)));
+    }
+
+    @Test
+    void edicaoRealDesatualizaPendentesNosDoisSentidosEPreservaTitulos() throws Exception {
+        var amanda = entrarDemonstracao("amanda@example.com");
+        var bruno = entrarDemonstracao("bruno@example.com");
+        long fones = item("Fones de ouvido");
+        long camera = item("Câmera analógica");
+        String resposta = mockMvc.perform(requisicao(fones, Long.toString(camera)).session(amanda))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        int id = JsonPath.read(resposta, "$.id");
+        mockMvc.perform(requisicao(camera, Long.toString(fones)).session(bruno)).andExpect(status().isCreated());
+        String dados = mockMvc.perform(get("/api/itens/{id}", fones).session(bruno))
+                .andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+        mockMvc.perform(comCsrf(put("/api/itens/{id}", fones)).session(bruno)
+                .contentType(MediaType.APPLICATION_JSON).content(dados)).andExpect(status().isOk());
+        mockMvc.perform(get("/api/propostas").session(amanda)).andExpect(jsonPath("$.enviadas[0].status").value("PENDENTE"));
+        mockMvc.perform(comCsrf(put("/api/itens/{id}", fones)).session(bruno)
+                .contentType(MediaType.APPLICATION_JSON).content(dados.replace("Fones de ouvido", "Outro anúncio")))
+                .andExpect(status().isOk());
+        entidades.flush();
+        entidades.clear();
+        mockMvc.perform(get("/api/propostas").session(amanda))
+                .andExpect(jsonPath("$.enviadas[0].itemDesejado.titulo").value("Fones de ouvido"))
+                .andExpect(jsonPath("$.recebidas[0].itensOfertados[0].titulo").value("Fones de ouvido"))
+                .andExpect(jsonPath("$.enviadas[0].status").value("DESATUALIZADA"))
+                .andExpect(jsonPath("$.recebidas[0].status").value("DESATUALIZADA"));
+        mockMvc.perform(comCsrf(post("/api/propostas/{id}/aceitar", id)).session(bruno)).andExpect(status().isConflict());
     }
 
     private long item(String titulo) {

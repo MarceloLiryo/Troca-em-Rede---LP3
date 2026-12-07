@@ -17,10 +17,9 @@ public interface PropostaRepository extends JpaRepository<PropostaTroca, Long> {
 
     @Query("""
             SELECT p FROM PropostaTroca p
-            WHERE p.id <> :aceitaId AND p.status = PENDENTE
+            WHERE p.status = PENDENTE
               AND (p.itemDesejado.id IN :itens OR EXISTS (
                   SELECT ofertado.id FROM p.itensOfertados ofertado WHERE ofertado.id IN :itens))
             """)
-    List<PropostaTroca> buscarPendentesComItens(@Param("aceitaId") Long aceitaId,
-            @Param("itens") List<Long> itens);
+    List<PropostaTroca> buscarPendentesComItens(@Param("itens") List<Long> itens);
 }

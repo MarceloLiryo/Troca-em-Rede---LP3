@@ -115,10 +115,9 @@ public class PropostaService {
         envolvidos.forEach(this::verificarDisponibilidade);
 
         List<Long> ids = envolvidos.stream().map(Item::getId).toList();
-        List<PropostaTroca> concorrentes = propostas.buscarPendentesComItens(id, ids);
         proposta.aceitar();
         envolvidos.forEach(Item::reservar);
-        concorrentes.forEach(PropostaTroca::recusar);
+        propostas.buscarPendentesComItens(ids).forEach(PropostaTroca::recusar);
     }
 
     @Transactional
@@ -185,9 +184,9 @@ public class PropostaService {
         Item desejado = proposta.getItemDesejado();
         List<Anuncio> ofertados = proposta.getItensOfertados().stream()
                 .sorted(Comparator.comparing(Item::getId))
-                .map(item -> new Anuncio(item.getId(), item.getTitulo()))
+                .map(item -> new Anuncio(item.getId(), proposta.tituloNoEnvio(item)))
                 .toList();
-        return new PropostaHistoricoDTO(proposta.getId(), outraPessoa, new Anuncio(desejado.getId(), desejado.getTitulo()),
+        return new PropostaHistoricoDTO(proposta.getId(), outraPessoa, new Anuncio(desejado.getId(), proposta.tituloNoEnvio(desejado)),
                 ofertados, proposta.getMensagem(), proposta.getStatus(), proposta.getCriadaEm());
     }
 }
