@@ -39,7 +39,7 @@ Abra [http://localhost:4200](http://localhost:4200). Durante o desenvolvimento, 
 
 ## Login e sessão
 
-Clique em **Entrar** na página inicial. As contas fictícias `amanda@example.com` e `bruno@example.com` usam a senha `lp3-demo-2026`. Também é possível criar uma conta na tela de login.
+Clique em **Entrar** na página inicial. No perfil local `demo` (padrão), as contas fictícias `amanda@example.com` e `bruno@example.com` usam a senha `lp3demo`. A carga dessas contas só roda quando esse perfil está ativo. Também é possível criar uma conta na tela de login.
 
 | Método e rota | Resultado |
 | --- | --- |
@@ -55,7 +55,7 @@ A aplicação carrega cinco usuários fictícios na inicialização. O cadastro 
 
 | Método e rota | Resultado |
 | --- | --- |
-| `GET /api/usuarios` | Lista usuários em ordem alfabética. |
+| `GET /api/usuarios` | Lista ID, nome e cidade em ordem alfabética. Os contatos ficam na consulta individual do titular. |
 | `GET /api/usuarios/{id}` | Consulta um usuário. |
 | `POST /api/usuarios` | Cria um usuário e retorna `201` com a URL do novo registro em `Location`. |
 | `PUT /api/usuarios/{id}` | Atualiza um usuário existente. |
@@ -164,9 +164,9 @@ Para testar pela interface, entre como Amanda, abra o **Catálogo** e escolha **
 | `GET /api/catalogo/{id}` | Carrega o anúncio desejado no formulário. Exige login, item disponível e dono diferente da conta conectada. |
 | `POST /api/propostas` | Valida os itens e cria uma proposta pendente, retornando `201` com a proposta e seu status. |
 | `GET /api/propostas` | Retorna as propostas `enviadas` e `recebidas` pela conta conectada, da mais recente à mais antiga. |
-| `POST /api/propostas/{id}/aceitar` | O dono do item desejado aceita, reserva os itens e recusa as propostas pendentes que usam algum deles. |
-| `POST /api/propostas/{id}/recusar` | O dono do item desejado recusa a proposta pendente. |
-| `POST /api/propostas/{id}/cancelar` | Quem enviou a proposta pode cancelá-la enquanto estiver pendente. |
+| `POST /api/propostas/{id}/aceite` | O dono do item desejado aceita, reserva os itens e recusa as propostas pendentes que usam algum deles. |
+| `POST /api/propostas/{id}/recusa` | O dono do item desejado recusa a proposta pendente. |
+| `POST /api/propostas/{id}/cancelamento` | Quem enviou a proposta pode cancelá-la enquanto estiver pendente. |
 | `POST /api/propostas/{id}/conclusao` | Um dos participantes confirma que a troca aceita aconteceu. Retorna `204`. |
 
 Exemplo de corpo JSON para enviar a proposta. Consulte o catálogo para obter o ID desejado e `GET /api/itens` para ver os IDs dos anúncios da conta conectada.

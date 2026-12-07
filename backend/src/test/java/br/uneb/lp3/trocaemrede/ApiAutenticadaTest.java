@@ -9,7 +9,6 @@ import jakarta.servlet.http.Cookie;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
@@ -23,18 +22,17 @@ abstract class ApiAutenticadaTest {
     @Autowired
     protected JdbcTemplate banco;
 
-    @Autowired
-    private PasswordEncoder encoder;
-
     protected MockHttpSession entrarDemonstracao(String email) throws Exception {
-        // Usa uma senha conhecida no banco dos testes, mesmo se a senha da demonstração mudar.
-        banco.update("UPDATE usuarios SET senha_hash = ? WHERE email = ?", encoder.encode(SENHA_TESTE), email);
-        return entrar(email);
+        return entrar(email, "lp3demo");
     }
 
     protected MockHttpSession entrar(String email) throws Exception {
+        return entrar(email, SENHA_TESTE);
+    }
+
+    private MockHttpSession entrar(String email, String senha) throws Exception {
         return (MockHttpSession) mockMvc.perform(comCsrf(post("/api/sessao"))
-                        .param("email", email).param("senha", SENHA_TESTE))
+                        .param("email", email).param("senha", senha))
                 .andExpect(status().isNoContent())
                 .andReturn().getRequest().getSession(false);
     }

@@ -14,6 +14,7 @@ import java.util.stream.Collectors;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import br.uneb.lp3.trocaemrede.model.Categoria;
@@ -24,13 +25,14 @@ import br.uneb.lp3.trocaemrede.repository.ItemRepository;
 import br.uneb.lp3.trocaemrede.repository.UsuarioRepository;
 
 @Configuration
+@Profile("demo")
 public class DadosDeDemonstracao {
 
     @Bean
     CommandLineRunner carregarDados(UsuarioRepository usuarios, CategoriaRepository categorias,
             ItemRepository itens, PasswordEncoder encoder) {
         return args -> {
-            String senha = "lp3-demo-2026";
+            String senha = "lp3demo";
             Usuario amanda = new Usuario("Amanda Lima", "amanda@example.com", "Salvador", "(71) 90000-0001", encoder.encode(senha));
             Usuario bruno = new Usuario("Bruno Rocha", "bruno@example.com", "Camaçari", "(71) 90000-0002", encoder.encode(senha));
             Usuario camila = new Usuario("Camila Santos", "camila@example.com", "Lauro de Freitas", "(71) 90000-0003", encoder.encode(senha));
