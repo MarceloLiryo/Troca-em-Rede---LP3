@@ -23,5 +23,6 @@ export class PropostasLista {
     ACEITA: 'Aceita',
     RECUSADA: 'Recusada',
     CANCELADA: 'Cancelada',
+    CONCLUIDA: 'Concluída',
   };
 }

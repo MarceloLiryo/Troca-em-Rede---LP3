@@ -1,6 +1,7 @@
 package br.uneb.lp3.trocaemrede.controller;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -56,5 +57,12 @@ public class PropostaController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancelar(@PathVariable Long id, @AuthenticationPrincipal UsuarioAutenticado conta) {
         propostas.cancelar(id, conta.getId());
+    }
+
+    @PostMapping("/{id}/conclusao")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void concluir(@PathVariable @Positive(message = "O ID deve ser positivo.") Long id,
+            @AuthenticationPrincipal UsuarioAutenticado conta) {
+        propostas.concluir(id, conta.getId());
     }
 }

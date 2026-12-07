@@ -167,6 +167,7 @@ Para testar pela interface, entre como Amanda, abra o **Catálogo** e escolha **
 | `POST /api/propostas/{id}/aceitar` | O dono do item desejado aceita, reserva os itens e recusa as propostas pendentes que usam algum deles. |
 | `POST /api/propostas/{id}/recusar` | O dono do item desejado recusa a proposta pendente. |
 | `POST /api/propostas/{id}/cancelar` | Quem enviou a proposta pode cancelá-la enquanto estiver pendente. |
+| `POST /api/propostas/{id}/conclusao` | Um dos participantes confirma que a troca aceita aconteceu. Retorna `204`. |
 
 Exemplo de corpo JSON para enviar a proposta. Consulte o catálogo para obter o ID desejado e `GET /api/itens` para ver os IDs dos anúncios da conta conectada.
 
@@ -189,6 +190,10 @@ Em **Propostas → Recebidas**, Bruno escolhe **Aceitar** e confirma. O Angular 
 O serviço abre uma transação e bloqueia a linha de controle no H2 antes de ler a proposta. Confere quem recebeu a oferta, se ela está pendente e se todos os itens estão disponíveis. O JPA grava a proposta como aceita, os itens como reservados e as propostas pendentes concorrentes como recusadas. Se alguma gravação falhar, o banco desfaz todas. O Angular consulta o histórico novamente para exibir os estados gravados.
 
 Se outra requisição tentar aceitar uma proposta pela mesma mochila, ela aguarda a liberação da trava. Ao prosseguir, encontra sua proposta recusada e recebe `409`. O envio de propostas, a recusa, o cancelamento e a edição ou exclusão de anúncios usam a mesma trava. As consultas ao catálogo e ao histórico continuam livres.
+
+### Da tela ao banco na conclusão
+
+Para concluir uma troca, abra a proposta **Aceita** em **Enviadas** ou **Recebidas** e confirme **Concluir troca** após a entrega. O Angular envia o ID, o controller identifica a conta pela sessão e o serviço verifica a participação, o aceite e a reserva de todos os itens. Na mesma transação do H2, a proposta passa a `CONCLUIDA` e o item desejado e todos os ofertados passam a `TROCADO`. As duas contas veem o resultado no histórico. Uma segunda tentativa recebe `409`.
 
 ## Verificar
 

@@ -111,8 +111,7 @@ public class PropostaService {
         verificarDestinatario(proposta, contaId);
         verificarPendente(proposta);
 
-        List<Item> envolvidos = new ArrayList<>(proposta.getItensOfertados());
-        envolvidos.add(proposta.getItemDesejado());
+        List<Item> envolvidos = proposta.itensEnvolvidos();
         envolvidos.forEach(this::verificarDisponibilidade);
 
         List<Long> ids = envolvidos.stream().map(Item::getId).toList();
@@ -138,6 +137,24 @@ public class PropostaService {
         }
         verificarPendente(proposta);
         proposta.cancelar();
+    }
+
+    @Transactional
+    public void concluir(Long id, Long contaId) {
+        PropostaTroca proposta = buscarParaDecidir(id);
+        if (!contaId.equals(proposta.getProponente().getId())
+                && !contaId.equals(proposta.getItemDesejado().getProprietario().getId())) {
+            throw new AccessDeniedException("Somente os participantes podem concluir a troca.");
+        }
+        if (proposta.getStatus() != StatusProposta.ACEITA) {
+            throw new ConflitoException("A troca só pode ser concluída enquanto a proposta estiver aceita.");
+        }
+        List<Item> envolvidos = proposta.itensEnvolvidos();
+        if (envolvidos.stream().anyMatch(item -> item.getStatus() != StatusItem.RESERVADO)) {
+            throw new ConflitoException("Todos os itens da troca precisam estar reservados.");
+        }
+        envolvidos.forEach(Item::marcarComoTrocado);
+        proposta.concluir();
     }
 
     private PropostaTroca buscarParaDecidir(Long id) {

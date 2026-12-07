@@ -1,6 +1,7 @@
 package br.uneb.lp3.trocaemrede.model;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -95,6 +96,16 @@ public class PropostaTroca {
 
     public void cancelar() {
         status = StatusProposta.CANCELADA;
+    }
+
+    public void concluir() {
+        status = StatusProposta.CONCLUIDA;
+    }
+
+    public List<Item> itensEnvolvidos() {
+        List<Item> itens = new ArrayList<>(itensOfertados);
+        itens.add(itemDesejado);
+        return itens;
     }
 
     public LocalDateTime getCriadaEm() {

@@ -4,5 +4,6 @@ public enum StatusProposta {
     PENDENTE,
     ACEITA,
     RECUSADA,
-    CANCELADA
+    CANCELADA,
+    CONCLUIDA
 }

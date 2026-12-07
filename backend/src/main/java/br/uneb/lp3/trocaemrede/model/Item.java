@@ -98,4 +98,8 @@ public class Item {
     public void reservar() {
         status = StatusItem.RESERVADO;
     }
+
+    public void marcarComoTrocado() {
+        status = StatusItem.TROCADO;
+    }
 }

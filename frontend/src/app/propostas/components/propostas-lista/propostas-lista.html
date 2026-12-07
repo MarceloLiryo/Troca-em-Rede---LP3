@@ -66,6 +66,11 @@
                 </button>
               }
             </mat-card-actions>
+          } @else if (proposta.status === 'ACEITA') {
+            <mat-card-actions align="end">
+              <button matButton="filled" type="button" [disabled]="ocupado()"
+                (click)="decidir.emit({ proposta, acao: 'conclusao' })">Concluir troca</button>
+            </mat-card-actions>
           }
         </mat-card>
       </li>

@@ -7,8 +7,8 @@ export interface PropostaEntrada {
   mensagem: string | null;
 }
 
-export type StatusProposta = 'PENDENTE' | 'ACEITA' | 'RECUSADA' | 'CANCELADA';
-export type AcaoProposta = 'aceitar' | 'recusar' | 'cancelar';
+export type StatusProposta = 'PENDENTE' | 'ACEITA' | 'RECUSADA' | 'CANCELADA' | 'CONCLUIDA';
+export type AcaoProposta = 'aceitar' | 'recusar' | 'cancelar' | 'conclusao';
 
 export interface Proposta extends PropostaEntrada {
   id: number;

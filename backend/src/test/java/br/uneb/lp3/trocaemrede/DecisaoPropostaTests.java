@@ -147,6 +147,36 @@ class DecisaoPropostaTests extends ApiAutenticadaTest {
         }
     }
 
+    @Test
+    void participantesConcluemUmaUnicaVezETrocamTodosOsItens() throws Exception {
+        long id = propor("amanda", mochila, camera, romances);
+        assertEquals(409, decidir(amanda, id, "conclusao"));
+        assertEquals(204, decidir(bruno, id, "aceitar"));
+        assertEquals(403, decidir(camila, id, "conclusao"));
+        var respostas = simultaneamente(() -> decidir(amanda, id, "conclusao"), () -> decidir(bruno, id, "conclusao"));
+        assertEquals(List.of(204, 409), respostas.stream().sorted().toList());
+        assertEquals("CONCLUIDA", estado(id));
+        assertEquals(List.of(camera, romances, mochila).stream().sorted().toList(),
+                banco.queryForList("SELECT id FROM itens WHERE status = 'TROCADO' ORDER BY id", Long.class));
+        mockMvc.perform(get("/api/propostas").session(amanda)).andExpect(jsonPath("$.enviadas[0].status").value("CONCLUIDA"));
+        mockMvc.perform(get("/api/propostas").session(bruno)).andExpect(jsonPath("$.recebidas[0].status").value("CONCLUIDA"));
+        mockMvc.perform(get("/api/catalogo")).andExpect(jsonPath("$.totalElementos").value(2));
+    }
+
+    @Test
+    void falhaAoConcluirPreservaPropostaAceitaEItensReservados() {
+        long id = propor("amanda", mochila, camera, romances);
+        propostas.aceitar(id, conta("bruno"));
+        banco.execute("ALTER TABLE itens ADD CONSTRAINT falha_conclusao CHECK (status <> 'TROCADO')");
+        try {
+            assertThrows(DataIntegrityViolationException.class, () -> propostas.concluir(id, conta("amanda")));
+            assertEquals("ACEITA", estado(id));
+            assertEquals(3, reservados().size());
+        } finally {
+            banco.execute("ALTER TABLE itens DROP CONSTRAINT falha_conclusao");
+        }
+    }
+
     private List<Integer> simultaneamente(Callable<Integer> primeira, Callable<Integer> segunda) throws Exception {
         var largada = new CyclicBarrier(2);
         try (var executor = Executors.newFixedThreadPool(2)) {
