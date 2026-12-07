@@ -41,20 +41,24 @@ form {
 }
 
 .orbita {
+  --inset-vertical: 6%;
+  --inset-horizontal: 7%;
+  --inclinacao: -9deg;
   position: relative;
   display: grid;
   place-items: center;
-  width: min(100%, 24rem);
+  width: min(calc(100% - 2.5rem), 24rem);
   aspect-ratio: 2.4;
+  margin-block: 1.5rem;
 }
 
 .orbita::before {
   content: '';
   position: absolute;
-  inset: 6% 7%;
+  inset: var(--inset-vertical) var(--inset-horizontal);
   border: 1px dashed #94a58b;
   border-radius: 50%;
-  transform: rotate(-9deg);
+  transform: rotate(var(--inclinacao));
 }
 
 .setas { font-size: 2.4rem; }
@@ -62,29 +66,46 @@ form {
 .par {
   position: absolute;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  transform: rotate(var(--inclinacao));
   opacity: 0;
   animation: alternar 12s ease-in-out infinite;
 }
 
 .objeto {
+  position: absolute;
   display: grid;
   place-items: center;
-  width: 30%;
+  width: 25%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: #dce8d6;
   font-size: clamp(2.5rem, 5vw, 4rem);
+  offset-path: ellipse(
+    calc(50% - var(--inset-horizontal)) calc(50% - var(--inset-vertical))
+  );
+  // Mantém os ícones na vertical enquanto a trajetória fica inclinada.
+  offset-rotate: calc(-1 * var(--inclinacao));
+  animation: orbitar 12s linear infinite;
+  animation-delay: -6s;
 }
 
-.objeto:last-child { background: #efe2c6; }
-.pausada .par { animation-play-state: paused; }
+.objeto:last-child {
+  background: #efe2c6;
+  animation-delay: 0s;
+}
+
+.pausada .par,
+.pausada .objeto {
+  animation-play-state: paused;
+}
 
 @keyframes alternar {
-  0%, 33.33%, 100% { opacity: 0; transform: translateY(0.35rem); }
-  4%, 29% { opacity: 1; transform: translateY(0); }
+  0%, 33.33%, 100% { opacity: 0; }
+  4%, 29% { opacity: 1; }
+}
+
+@keyframes orbitar {
+  to { offset-distance: 100%; }
 }
 
 @media (max-width: 50rem) {
@@ -96,5 +117,10 @@ form {
 @media (prefers-reduced-motion: reduce) {
   .par { animation: none; }
   .par:first-of-type { opacity: 1; }
+  .objeto {
+    animation: none;
+    offset-distance: 50%;
+  }
+  .objeto:last-child { offset-distance: 0%; }
   .controle { display: none; }
 }
