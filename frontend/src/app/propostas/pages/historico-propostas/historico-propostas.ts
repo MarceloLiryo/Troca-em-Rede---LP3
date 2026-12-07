@@ -41,18 +41,21 @@ export class HistoricoPropostas {
   protected readonly aviso = signal('');
 
   protected decidir({ proposta, acao }: { proposta: PropostaHistorico; acao: AcaoProposta }): void {
-    if (acao === 'aceitar' || acao === 'conclusao') {
+    if (acao === 'aceite' || acao === 'conclusao') {
       this.dialog
         .open<Confirmacao, DadosConfirmacao, boolean>(Confirmacao, {
-          data: acao === 'conclusao' ? {
-            titulo: 'Concluir a troca?',
-            mensagem: `Confirme que a troca de “${proposta.itemDesejado.titulo}” pelos itens ofertados já aconteceu. Todos esses anúncios serão marcados como trocados.`,
-            acao: 'Concluir troca',
-          } : {
-            titulo: 'Aceitar a proposta?',
-            mensagem: `“${proposta.itemDesejado.titulo}” e os itens ofertados ficarão reservados. As outras propostas pendentes que usam algum desses itens serão recusadas.`,
-            acao: 'Aceitar proposta',
-          },
+          data:
+            acao === 'conclusao'
+              ? {
+                  titulo: 'Concluir a troca?',
+                  mensagem: `Confirme que a troca de “${proposta.itemDesejado.titulo}” pelos itens ofertados já aconteceu. Todos esses anúncios serão marcados como trocados.`,
+                  acao: 'Concluir troca',
+                }
+              : {
+                  titulo: 'Aceitar a proposta?',
+                  mensagem: `“${proposta.itemDesejado.titulo}” e os itens ofertados ficarão reservados. As outras propostas pendentes que usam algum desses itens serão recusadas.`,
+                  acao: 'Aceitar proposta',
+                },
           width: '28rem',
         })
         .afterClosed()
@@ -77,9 +80,9 @@ export class HistoricoPropostas {
       .subscribe({
         next: () => {
           const mensagens = {
-            aceitar: 'Proposta aceita. Os itens estão reservados.',
-            recusar: 'Proposta recusada.',
-            cancelar: 'Proposta cancelada.',
+            aceite: 'Proposta aceita. Os itens estão reservados.',
+            recusa: 'Proposta recusada.',
+            cancelamento: 'Proposta cancelada.',
             conclusao: 'Troca concluída. Os itens foram marcados como trocados.',
           };
           this.aviso.set(mensagens[acao]);

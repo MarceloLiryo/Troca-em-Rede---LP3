@@ -178,6 +178,15 @@ class DecisaoPropostaTests extends ApiAutenticadaTest {
         }
     }
 
+    @Test
+    void distingueIdInvalidoDePropostaInexistente() throws Exception {
+        for (String acao : List.of("aceite", "recusa", "cancelamento", "conclusao", "aceitar", "recusar", "cancelar")) {
+            assertEquals(400, decidir(amanda, -1, acao));
+            assertEquals(400, decidir(amanda, 0, acao));
+            assertEquals(404, decidir(amanda, Long.MAX_VALUE, acao));
+        }
+    }
+
     private List<Integer> simultaneamente(Callable<Integer> primeira, Callable<Integer> segunda) throws Exception {
         var largada = new CyclicBarrier(2);
         try (var executor = Executors.newFixedThreadPool(2)) {

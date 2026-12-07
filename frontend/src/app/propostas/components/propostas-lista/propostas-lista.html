@@ -19,7 +19,10 @@
 
           <mat-card-content>
             @if (proposta.status === 'DESATUALIZADA') {
-              <p>Um dos anúncios mudou após o envio. Consulte o catálogo para fazer uma nova proposta.</p>
+              <p>
+                Um dos anúncios mudou após o envio. Consulte o catálogo para fazer uma nova
+                proposta.
+              </p>
             }
             <p class="data">
               <time [attr.datetime]="proposta.criadaEm">{{
@@ -46,7 +49,7 @@
                   mat-button
                   type="button"
                   [disabled]="ocupado()"
-                  (click)="decidir.emit({ proposta, acao: 'recusar' })"
+                  (click)="decidir.emit({ proposta, acao: 'recusa' })"
                 >
                   Recusar
                 </button>
@@ -54,7 +57,7 @@
                   matButton="filled"
                   type="button"
                   [disabled]="ocupado()"
-                  (click)="decidir.emit({ proposta, acao: 'aceitar' })"
+                  (click)="decidir.emit({ proposta, acao: 'aceite' })"
                 >
                   Aceitar
                 </button>
@@ -63,7 +66,7 @@
                   mat-button
                   type="button"
                   [disabled]="ocupado()"
-                  (click)="decidir.emit({ proposta, acao: 'cancelar' })"
+                  (click)="decidir.emit({ proposta, acao: 'cancelamento' })"
                 >
                   Cancelar proposta
                 </button>
@@ -71,8 +74,14 @@
             </mat-card-actions>
           } @else if (proposta.status === 'ACEITA') {
             <mat-card-actions align="end">
-              <button matButton="filled" type="button" [disabled]="ocupado()"
-                (click)="decidir.emit({ proposta, acao: 'conclusao' })">Concluir troca</button>
+              <button
+                matButton="filled"
+                type="button"
+                [disabled]="ocupado()"
+                (click)="decidir.emit({ proposta, acao: 'conclusao' })"
+              >
+                Concluir troca
+              </button>
             </mat-card-actions>
           }
         </mat-card>
