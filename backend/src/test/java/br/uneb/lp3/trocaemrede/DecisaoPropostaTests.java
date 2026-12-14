@@ -68,8 +68,8 @@ class DecisaoPropostaTests extends ApiAutenticadaTest {
         long independente = propor("bruno", livro, fones);
         long cancelada = propor("amanda", livro, camera);
 
-        assertEquals(204, decidir(amanda, cancelada, "cancelar"));
-        assertEquals(204, decidir(bruno, aceita, "aceitar"));
+        assertEquals(204, decidir(amanda, cancelada, "cancelamento"));
+        assertEquals(204, decidir(bruno, aceita, "aceite"));
         assertEquals("ACEITA", estado(aceita));
         for (long id : List.of(mesmoDesejado, mesmaOferta, ofertaComoDesejado, desejadoComoOferta)) {
             assertEquals("RECUSADA", estado(id));
@@ -78,27 +78,27 @@ class DecisaoPropostaTests extends ApiAutenticadaTest {
         assertEquals("CANCELADA", estado(cancelada));
         assertEquals(List.of(camera, romances, mochila).stream().sorted().toList(), reservados());
         mockMvc.perform(get("/api/catalogo")).andExpect(jsonPath("$.totalElementos").value(2));
-        assertEquals(409, decidir(bruno, aceita, "aceitar"));
-        assertEquals(409, decidir(bruno, mesmoDesejado, "aceitar"));
+        assertEquals(409, decidir(bruno, aceita, "aceite"));
+        assertEquals(409, decidir(bruno, mesmoDesejado, "aceite"));
     }
 
     @Test
     void verificaSessaoPapelEEstadoParaCadaAcao() throws Exception {
         long id = propor("amanda", mochila, camera);
-        for (String acao : List.of("aceitar", "recusar", "cancelar")) {
+        for (String acao : List.of("aceite", "recusa", "cancelamento")) {
             mockMvc.perform(comCsrf(post("/api/propostas/{id}/{acao}", id, acao)))
                     .andExpect(status().isUnauthorized());
             assertEquals(403, decidir(camila, id, acao));
         }
-        assertEquals(403, decidir(amanda, id, "aceitar"));
-        assertEquals(403, decidir(amanda, id, "recusar"));
-        assertEquals(403, decidir(bruno, id, "cancelar"));
-        assertEquals(204, decidir(bruno, id, "recusar"));
-        assertEquals(409, decidir(amanda, id, "cancelar"));
+        assertEquals(403, decidir(amanda, id, "aceite"));
+        assertEquals(403, decidir(amanda, id, "recusa"));
+        assertEquals(403, decidir(bruno, id, "cancelamento"));
+        assertEquals(204, decidir(bruno, id, "recusa"));
+        assertEquals(409, decidir(amanda, id, "cancelamento"));
         assertEquals("RECUSADA", estado(id));
         long segunda = propor("amanda", mochila, camera);
-        assertEquals(204, decidir(amanda, segunda, "cancelar"));
-        assertEquals(409, decidir(bruno, segunda, "aceitar"));
+        assertEquals(204, decidir(amanda, segunda, "cancelamento"));
+        assertEquals(409, decidir(bruno, segunda, "aceite"));
         assertEquals("CANCELADA", estado(segunda));
         assertTrue(reservados().isEmpty());
     }
@@ -108,8 +108,8 @@ class DecisaoPropostaTests extends ApiAutenticadaTest {
         long primeira = propor("amanda", mochila, camera);
         long segunda = propor("bruno", camera, fones);
 
-        List<Integer> respostas = simultaneamente(() -> decidir(bruno, primeira, "aceitar"),
-                () -> decidir(amanda, segunda, "aceitar"));
+        List<Integer> respostas = simultaneamente(() -> decidir(bruno, primeira, "aceite"),
+                () -> decidir(amanda, segunda, "aceite"));
         assertEquals(List.of(204, 409), respostas.stream().sorted().toList());
         boolean primeiraVenceu = respostas.getFirst() == 204;
         assertEquals("ACEITA", estado(primeiraVenceu ? primeira : segunda));
@@ -123,7 +123,7 @@ class DecisaoPropostaTests extends ApiAutenticadaTest {
         MockHttpServletRequestBuilder envio = comCsrf(post("/api/propostas")).session(camila)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"itemDesejadoId\":%d,\"itensOfertadosIds\":[%d]}".formatted(camera, livro));
-        List<Integer> respostas = simultaneamente(() -> decidir(bruno, primeira, "aceitar"),
+        List<Integer> respostas = simultaneamente(() -> decidir(bruno, primeira, "aceite"),
                 () -> mockMvc.perform(envio).andReturn().getResponse().getStatus());
         assertEquals(204, respostas.getFirst());
         assertTrue(List.of(201, 409).contains(respostas.getLast()));
@@ -152,7 +152,7 @@ class DecisaoPropostaTests extends ApiAutenticadaTest {
     void participantesConcluemUmaUnicaVezETrocamTodosOsItens() throws Exception {
         long id = propor("amanda", mochila, camera, romances);
         assertEquals(409, decidir(amanda, id, "conclusao"));
-        assertEquals(204, decidir(bruno, id, "aceitar"));
+        assertEquals(204, decidir(bruno, id, "aceite"));
         assertEquals(403, decidir(camila, id, "conclusao"));
         var respostas = simultaneamente(() -> decidir(amanda, id, "conclusao"), () -> decidir(bruno, id, "conclusao"));
         assertEquals(List.of(204, 409), respostas.stream().sorted().toList());
@@ -180,7 +180,7 @@ class DecisaoPropostaTests extends ApiAutenticadaTest {
 
     @Test
     void distingueIdInvalidoDePropostaInexistente() throws Exception {
-        for (String acao : List.of("aceite", "recusa", "cancelamento", "conclusao", "aceitar", "recusar", "cancelar")) {
+        for (String acao : List.of("aceite", "recusa", "cancelamento", "conclusao")) {
             assertEquals(400, decidir(amanda, -1, acao));
             assertEquals(400, decidir(amanda, 0, acao));
             assertEquals(404, decidir(amanda, Long.MAX_VALUE, acao));

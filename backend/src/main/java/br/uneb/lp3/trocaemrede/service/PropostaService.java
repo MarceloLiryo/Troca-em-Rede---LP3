@@ -63,6 +63,7 @@ public class PropostaService {
 
     @Transactional
     public PropostaDTO criar(Long contaId, PropostaEntradaDTO dados) {
+        // Serializa operações que alteram disponibilidade de itens para evitar proposta pendente sobre item reservado.
         controle.bloquear();
         Usuario proponente = usuarios.findById(contaId)
                 .orElseThrow(() -> new RegistroNaoEncontradoException("Usuário não encontrado."));
@@ -115,6 +116,7 @@ public class PropostaService {
         envolvidos.forEach(this::verificarDisponibilidade);
 
         List<Long> ids = envolvidos.stream().map(Item::getId).toList();
+        // RN02: aceitar reserva todos os itens envolvidos e recusa automaticamente outras propostas pendentes conflitantes.
         proposta.aceitar();
         envolvidos.forEach(Item::reservar);
         propostas.buscarPendentesComItens(ids).forEach(PropostaTroca::recusar);
@@ -145,6 +147,7 @@ public class PropostaService {
                 && !contaId.equals(proposta.getItemDesejado().getProprietario().getId())) {
             throw new AccessDeniedException("Somente os participantes podem concluir a troca.");
         }
+        // RF06: a conclusão só ocorre para proposta aceita cujos itens permanecem reservados, marcando-os como trocados.
         if (proposta.getStatus() != StatusProposta.ACEITA) {
             throw new ConflitoException("A troca só pode ser concluída enquanto a proposta estiver aceita.");
         }

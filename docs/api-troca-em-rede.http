@@ -1,0 +1,133 @@
+### Coleção de Requisições — Troca em Rede (AV4 LP3)
+### Compatível com REST Client (VS Code) / clientes HTTP.
+### Pré-requisito: backend rodando em http://localhost:8080 (perfil demo).
+
+@baseUrl = http://localhost:8080
+
+### 1. Consultar categorias (público)
+GET {{baseUrl}}/api/categorias
+
+### 2. Consultar catálogo público com filtros e paginação
+GET {{baseUrl}}/api/catalogo?busca=mochila&pagina=0&tamanho=6
+
+### 3. Consultar sessão inicial (obtém cookie XSRF-TOKEN)
+# @name sessaoInicial
+GET {{baseUrl}}/api/sessao
+
+### 4. Login como Amanda (perfil demo: lp3demo)
+### Substitua o X-XSRF-TOKEN pelo valor do cookie XSRF-TOKEN retornado no passo 3.
+POST {{baseUrl}}/api/sessao
+Content-Type: application/x-www-form-urlencoded
+X-XSRF-TOKEN: {{sessaoInicial.response.headers.Set-Cookie}}
+
+email=amanda@example.com&senha=lp3demo
+
+### 5. Consultar sessão autenticada
+GET {{baseUrl}}/api/sessao
+
+### 6. Listar usuários (autenticado)
+GET {{baseUrl}}/api/usuarios
+
+### 7. Cadastrar novo usuário (público)
+POST {{baseUrl}}/api/usuarios
+Content-Type: application/json
+
+{
+  "dados": {
+    "nome": "Rita Porto",
+    "email": "rita@example.com",
+    "cidade": "Salvador",
+    "telefone": "(71) 90000-0099"
+  },
+  "senha": "demo-rita-2026"
+}
+
+### 8. Listar meus anúncios
+GET {{baseUrl}}/api/itens
+
+### 9. Criar novo anúncio
+POST {{baseUrl}}/api/itens
+Content-Type: application/json
+
+{
+  "titulo": "Teclado mecânico",
+  "descricao": "Acompanha caixa e cabo USB-C.",
+  "categoriaId": 2,
+  "estadoConservacao": "BOM",
+  "fotoUrl": null
+}
+
+### 10. Atualizar anúncio (substitua o ID)
+PUT {{baseUrl}}/api/itens/1
+Content-Type: application/json
+
+{
+  "titulo": "Câmera analógica revisada",
+  "descricao": "Inclui alça, tampa da lente e estojo.",
+  "categoriaId": 2,
+  "estadoConservacao": "BOM",
+  "fotoUrl": null
+}
+
+### 11. Adicionar anúncio de outro usuário à lista de desejos (RF09)
+POST {{baseUrl}}/api/desejos/4
+
+### 12. Listar lista de desejos (RF09)
+GET {{baseUrl}}/api/desejos
+
+### 13. Remover anúncio da lista de desejos (RF09)
+DELETE {{baseUrl}}/api/desejos/4
+
+### 14. Propor troca (RF04)
+POST {{baseUrl}}/api/propostas
+Content-Type: application/json
+
+{
+  "itemDesejadoId": 4,
+  "itensOfertadosIds": [1, 2],
+  "mensagem": "Tenho interesse na mochila, aceita esses dois itens?"
+}
+
+### 15. Listar histórico de propostas enviadas e recebidas (RF07)
+GET {{baseUrl}}/api/propostas
+
+### 16. Enviar mensagem vinculada à proposta (RF10)
+POST {{baseUrl}}/api/propostas/1/mensagens
+Content-Type: application/json
+
+{
+  "conteudo": "Podemos combinar a entrega na UNEB?"
+}
+
+### 17. Listar mensagens da proposta (RF10)
+GET {{baseUrl}}/api/propostas/1/mensagens
+
+### 18. Aceitar proposta (executar logado como Bruno — dono do item 4)
+POST {{baseUrl}}/api/propostas/1/aceite
+
+### 19. Recusar proposta (alternativa ao aceite, como Bruno)
+POST {{baseUrl}}/api/propostas/1/recusa
+
+### 20. Cancelar proposta pendente (como Amanda)
+POST {{baseUrl}}/api/propostas/1/cancelamento
+
+### 21. Concluir troca aceita (como Amanda ou Bruno — RF06)
+POST {{baseUrl}}/api/propostas/1/conclusao
+
+### 22. Avaliar outro participante após conclusão (RF08)
+POST {{baseUrl}}/api/propostas/1/avaliacoes
+Content-Type: application/json
+
+{
+  "nota": 5,
+  "comentario": "Troca rápida e item em ótimo estado!"
+}
+
+### 23. Consultar avaliações de uma proposta (RF08)
+GET {{baseUrl}}/api/propostas/1/avaliacoes
+
+### 24. Consultar reputação / avaliações recebidas de um usuário (RF08)
+GET {{baseUrl}}/api/usuarios/2/avaliacoes
+
+### 25. Encerrar sessão (logout)
+DELETE {{baseUrl}}/api/sessao

@@ -18,6 +18,7 @@ import br.uneb.lp3.trocaemrede.dto.UsuarioResumoDTO;
 import br.uneb.lp3.trocaemrede.exception.ConflitoException;
 import br.uneb.lp3.trocaemrede.exception.RegistroNaoEncontradoException;
 import br.uneb.lp3.trocaemrede.model.Usuario;
+import br.uneb.lp3.trocaemrede.repository.ItemDesejoRepository;
 import br.uneb.lp3.trocaemrede.repository.UsuarioRepository;
 
 @Service
@@ -26,10 +27,13 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final ItemDesejoRepository desejos;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder,
+            ItemDesejoRepository desejos) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+        this.desejos = desejos;
     }
 
     public List<UsuarioResumoDTO> listar(Long contaId) {
@@ -72,6 +76,7 @@ public class UsuarioService {
         verificarTitular(id, contaId);
         Usuario usuario = buscarEntidade(id);
         try {
+            desejos.deleteByUsuario_Id(id);
             usuarioRepository.delete(usuario);
             usuarioRepository.flush();
         } catch (DataIntegrityViolationException erro) {

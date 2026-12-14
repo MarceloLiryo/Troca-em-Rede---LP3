@@ -60,6 +60,9 @@
         [itens]="pagina.itens"
         [permitePropor]="sessao.conta() !== null"
         [itensPropriosIds]="pagina.itensPropriosIds"
+        [favoritosIds]="favoritosIds()"
+        [salvandoFavorito]="salvandoFavorito()"
+        (alternarFavorito)="alternarFavorito($event)"
       />
     } @else {
       <p class="total" role="status">Nenhum anúncio encontrado para esta busca.</p>

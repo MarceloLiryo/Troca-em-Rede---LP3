@@ -37,6 +37,15 @@ export interface HistoricoPropostasDTO {
   recebidas: PropostaHistorico[];
 }
 
+export interface MensagemProposta {
+  id: number;
+  propostaId: number;
+  autorId: number;
+  autorNome: string;
+  conteudo: string;
+  enviadaEm: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PropostaService {
   private readonly http = inject(HttpClient);
@@ -52,5 +61,13 @@ export class PropostaService {
 
   responder(id: number, acao: AcaoProposta) {
     return this.http.post<void>(`${this.api}/${id}/${acao}`, null);
+  }
+
+  listarMensagens(propostaId: number) {
+    return this.http.get<MensagemProposta[]>(`${this.api}/${propostaId}/mensagens`);
+  }
+
+  enviarMensagem(propostaId: number, conteudo: string) {
+    return this.http.post<MensagemProposta>(`${this.api}/${propostaId}/mensagens`, { conteudo });
   }
 }

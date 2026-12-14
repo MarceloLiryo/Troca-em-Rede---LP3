@@ -20,6 +20,8 @@
           tipo="enviadas"
           [ocupado]="respondendo() || carregando()"
           (decidir)="decidir($event)"
+          (abrirMensagens)="abrirMensagens($event)"
+          (abrirAvaliacao)="abrirAvaliacao($event)"
         />
       </mat-tab>
       <mat-tab label="Recebidas">
@@ -28,6 +30,8 @@
           tipo="recebidas"
           [ocupado]="respondendo() || carregando()"
           (decidir)="decidir($event)"
+          (abrirMensagens)="abrirMensagens($event)"
+          (abrirAvaliacao)="abrirAvaliacao($event)"
         />
       </mat-tab>
     </mat-tab-group>

@@ -46,5 +46,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./propostas/pages/nova-proposta/nova-proposta').then((modulo) => modulo.NovaProposta),
   },
+  {
+    path: 'desejos',
+    canActivate: [sessaoGuard],
+    title: 'Lista de desejos | Troca em Rede',
+    loadComponent: () =>
+      import('./desejos/pages/lista-desejos/lista-desejos').then((modulo) => modulo.ListaDesejos),
+  },
   { path: '**', redirectTo: '' },
 ];

@@ -1,0 +1,84 @@
+<h2 mat-dialog-title>Avaliação da troca — {{ dados.itemTitulo }}</h2>
+
+<mat-dialog-content class="conteudo">
+  @if (carregando()) {
+    <div class="estado" role="status">
+      <mat-spinner diameter="22" aria-hidden="true" />
+      <span>Carregando avaliações…</span>
+    </div>
+  } @else {
+    @if (erro()) {
+      <p class="erro" role="alert">{{ erro() }}</p>
+    }
+
+    @if (avaliacoes().length) {
+      <section aria-label="Avaliações registradas">
+        <h3>Avaliações registradas</h3>
+        <ul class="lista-avaliacoes" role="list">
+          @for (item of avaliacoes(); track item.id) {
+            <li>
+              <div class="linha">
+                <strong>{{ item.avaliadorNome }}</strong>
+                <span class="nota">Nota {{ item.nota }}/5</span>
+              </div>
+              @if (item.comentario) {
+                <p class="comentario">{{ item.comentario }}</p>
+              }
+              <time class="data" [attr.datetime]="item.criadaEm">{{
+                item.criadaEm | date: "dd/MM/yyyy 'às' HH:mm"
+              }}</time>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (!jaAvaliou()) {
+      <form [formGroup]="form" (ngSubmit)="enviar()" class="formulario">
+        <p>Como foi a troca com <strong>{{ dados.outraPessoa }}</strong>?</p>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Nota (1 a 5)</mat-label>
+          <mat-select formControlName="nota" required>
+            @for (n of notas; track n) {
+              <mat-option [value]="n">{{ n }} {{ n === 1 ? 'estrela' : 'estrelas' }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.nota.invalid && form.controls.nota.touched) {
+            <mat-error>Selecione uma nota de 1 a 5.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Comentário (opcional)</mat-label>
+          <textarea
+            matInput
+            rows="3"
+            maxlength="500"
+            formControlName="comentario"
+            placeholder="Conte como foi a comunicação e o estado do item recebido."
+          ></textarea>
+          @if (form.controls.comentario.hasError('maxlength')) {
+            <mat-error>O comentário pode ter no máximo 500 caracteres.</mat-error>
+          }
+        </mat-form-field>
+      </form>
+    } @else {
+      <p class="aviso" role="status">Você já avaliou esta troca.</p>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">Fechar</button>
+  @if (!carregando() && !jaAvaliou()) {
+    <button
+      matButton="filled"
+      type="button"
+      [disabled]="form.invalid || enviando()"
+      (click)="enviar()"
+    >
+      {{ enviando() ? 'Enviando…' : 'Enviar avaliação' }}
+    </button>
+  }
+</mat-dialog-actions>

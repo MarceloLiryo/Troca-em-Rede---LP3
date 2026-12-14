@@ -17,6 +17,8 @@ export class PropostasLista {
   readonly tipo = input.required<'enviadas' | 'recebidas'>();
   readonly ocupado = input.required<boolean>();
   readonly decidir = output<{ proposta: PropostaHistorico; acao: AcaoProposta }>();
+  readonly abrirMensagens = output<PropostaHistorico>();
+  readonly abrirAvaliacao = output<PropostaHistorico>();
 
   protected readonly rotulos: Record<StatusProposta, string> = {
     PENDENTE: 'Pendente',

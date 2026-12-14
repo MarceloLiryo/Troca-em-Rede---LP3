@@ -17,8 +17,11 @@ export class ItensLista {
   readonly permiteGerenciar = input(false);
   readonly permitePropor = input(false);
   readonly itensPropriosIds = input<number[]>([]);
+  readonly favoritosIds = input<number[]>([]);
+  readonly salvandoFavorito = input(false);
   readonly excluindo = input(false);
   readonly excluir = output<Item>();
+  readonly alternarFavorito = output<Item>();
 
   protected readonly estadosConservacao = estadosConservacao;
   protected readonly statusItem = statusItem;

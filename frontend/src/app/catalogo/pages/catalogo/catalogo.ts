@@ -6,13 +6,15 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
-import { catchError, EMPTY, finalize, map, startWith, Subject, switchMap, tap } from 'rxjs';
+import { catchError, EMPTY, finalize, map, Observable, startWith, Subject, switchMap, tap } from 'rxjs';
 
 import { Categoria } from '../../../categorias/models/categoria';
 import { CategoriaService } from '../../../categorias/services/categoria-service';
+import { DesejoService } from '../../../desejos/services/desejo-service';
 import { ItensLista } from '../../../itens/components/itens-lista/itens-lista';
-import { EstadoConservacao, estadosConservacao } from '../../../itens/models/item';
+import { EstadoConservacao, estadosConservacao, Item } from '../../../itens/models/item';
 import { SessaoService } from '../../../sessao/services/sessao-service';
 import { mensagemErroDaApi } from '../../../shared/http/mensagem-erro';
 import { CatalogoService, FiltrosCatalogo, PaginaCatalogo } from '../../services/catalogo-service';
@@ -26,6 +28,7 @@ import { CatalogoService, FiltrosCatalogo, PaginaCatalogo } from '../../services
     MatInputModule,
     MatSelectModule,
     MatProgressSpinnerModule,
+    MatSnackBarModule,
     ItensLista,
   ],
   templateUrl: './catalogo.html',
@@ -36,6 +39,8 @@ export class Catalogo {
   private readonly formBuilder = inject(FormBuilder);
   private readonly catalogo = inject(CatalogoService);
   private readonly categoriaService = inject(CategoriaService);
+  private readonly desejoService = inject(DesejoService);
+  private readonly snackBar = inject(MatSnackBar);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -53,6 +58,8 @@ export class Catalogo {
   protected readonly erroCategorias = signal(false);
   protected readonly categorias = signal<Categoria[]>([]);
   protected readonly resultado = signal<PaginaCatalogo | null>(null);
+  protected readonly favoritosIds = signal<number[]>([]);
+  protected readonly salvandoFavorito = signal(false);
   protected readonly estados = Object.entries(estadosConservacao);
 
   protected readonly form = this.formBuilder.group({
@@ -63,6 +70,7 @@ export class Catalogo {
 
   constructor() {
     this.carregarCategorias();
+    this.carregarFavoritos();
 
     this.route.queryParamMap
       .pipe(
@@ -102,6 +110,51 @@ export class Catalogo {
 
   protected tentarNovamente(): void {
     this.atualizar.next();
+  }
+
+  protected alternarFavorito(item: Item): void {
+    const jaFavoritado = this.favoritosIds().includes(item.id);
+    this.salvandoFavorito.set(true);
+    const acao: Observable<unknown> = jaFavoritado
+      ? this.desejoService.remover(item.id)
+      : this.desejoService.adicionar(item.id);
+    acao
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.salvandoFavorito.set(false)),
+      )
+      .subscribe({
+        next: () => {
+          this.favoritosIds.update((atual) =>
+            jaFavoritado ? atual.filter((id) => id !== item.id) : [...atual, item.id],
+          );
+          this.snackBar.open(
+            jaFavoritado ? 'Anúncio removido dos favoritos.' : 'Anúncio salvo na lista de desejos.',
+            'Fechar',
+            { duration: 3000 },
+          );
+        },
+        error: (erro: unknown) =>
+          this.snackBar.open(
+            mensagemErroDaApi(erro, 'Não foi possível atualizar seus favoritos.'),
+            'Fechar',
+            { duration: 4000 },
+          ),
+      });
+  }
+
+  private carregarFavoritos(): void {
+    if (!this.sessao.conta()) {
+      this.favoritosIds.set([]);
+      return;
+    }
+    this.desejoService
+      .listar()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (lista) => this.favoritosIds.set(lista.map((d) => d.itemId)),
+        error: () => this.favoritosIds.set([]),
+      });
   }
 
   protected carregarCategorias(): void {

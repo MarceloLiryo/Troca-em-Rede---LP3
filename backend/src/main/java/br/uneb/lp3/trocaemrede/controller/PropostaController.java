@@ -41,21 +41,21 @@ public class PropostaController {
         return propostas.criar(conta.getId(), dados);
     }
 
-    @PostMapping({"/{id}/aceite", "/{id}/aceitar"})
+    @PostMapping("/{id}/aceite")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void aceitar(@PathVariable @Positive(message = "O ID deve ser positivo.") Long id,
             @AuthenticationPrincipal UsuarioAutenticado conta) {
         propostas.aceitar(id, conta.getId());
     }
 
-    @PostMapping({"/{id}/recusa", "/{id}/recusar"})
+    @PostMapping("/{id}/recusa")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void recusar(@PathVariable @Positive(message = "O ID deve ser positivo.") Long id,
             @AuthenticationPrincipal UsuarioAutenticado conta) {
         propostas.recusar(id, conta.getId());
     }
 
-    @PostMapping({"/{id}/cancelamento", "/{id}/cancelar"})
+    @PostMapping("/{id}/cancelamento")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancelar(@PathVariable @Positive(message = "O ID deve ser positivo.") Long id,
             @AuthenticationPrincipal UsuarioAutenticado conta) {

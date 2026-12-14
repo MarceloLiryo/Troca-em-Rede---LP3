@@ -42,8 +42,18 @@
               <p class="mensagem">{{ proposta.mensagem }}</p>
             }
           </mat-card-content>
-          @if (proposta.status === 'PENDENTE') {
-            <mat-card-actions align="end">
+          <mat-card-actions align="end">
+            <button
+              mat-button
+              type="button"
+              [disabled]="ocupado()"
+              [attr.aria-label]="'Abrir mensagens da proposta de ' + proposta.itemDesejado.titulo"
+              (click)="abrirMensagens.emit(proposta)"
+            >
+              Mensagens
+            </button>
+
+            @if (proposta.status === 'PENDENTE') {
               @if (tipo() === 'recebidas') {
                 <button
                   mat-button
@@ -71,9 +81,7 @@
                   Cancelar proposta
                 </button>
               }
-            </mat-card-actions>
-          } @else if (proposta.status === 'ACEITA') {
-            <mat-card-actions align="end">
+            } @else if (proposta.status === 'ACEITA') {
               <button
                 matButton="filled"
                 type="button"
@@ -82,8 +90,18 @@
               >
                 Concluir troca
               </button>
-            </mat-card-actions>
-          }
+            } @else if (proposta.status === 'CONCLUIDA') {
+              <button
+                matButton="filled"
+                type="button"
+                [disabled]="ocupado()"
+                [attr.aria-label]="'Avaliar troca de ' + proposta.itemDesejado.titulo"
+                (click)="abrirAvaliacao.emit(proposta)"
+              >
+                Avaliar troca
+              </button>
+            }
+          </mat-card-actions>
         </mat-card>
       </li>
     }

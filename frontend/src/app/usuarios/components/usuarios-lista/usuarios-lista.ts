@@ -17,4 +17,5 @@ export class UsuariosLista {
   readonly contaId = input.required<number | undefined>();
   readonly excluindo = input(false);
   readonly excluir = output<UsuarioResumo>();
+  readonly verAvaliacoes = output<UsuarioResumo>();
 }

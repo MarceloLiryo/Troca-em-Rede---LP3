@@ -169,7 +169,7 @@ class PropostaApiTests extends ApiAutenticadaTest {
                 .andExpect(jsonPath("$.recebidas[0].itensOfertados[0].titulo").value("Fones de ouvido"))
                 .andExpect(jsonPath("$.enviadas[0].status").value("DESATUALIZADA"))
                 .andExpect(jsonPath("$.recebidas[0].status").value("DESATUALIZADA"));
-        mockMvc.perform(comCsrf(post("/api/propostas/{id}/aceitar", id)).session(bruno)).andExpect(status().isConflict());
+        mockMvc.perform(comCsrf(post("/api/propostas/{id}/aceite", id)).session(bruno)).andExpect(status().isConflict());
     }
 
     private long item(String titulo) {

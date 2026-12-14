@@ -1,6 +1,13 @@
 # Troca em Rede 🌐
 
-Plataforma de Troca de Produtos Online desenvolvida para a AV4 de Linguagem de Programação III na UNEB. O projeto inclui cadastro de contas, login, gestão de anúncios e catálogo público com busca e filtros.
+Plataforma de Troca de Produtos Online desenvolvida para a AV4 de Linguagem de Programação III na UNEB. O projeto inclui cadastro de contas, login, gestão de anúncios, catálogo público com busca e filtros, propostas de troca com mensagens, lista de desejos e avaliação após a conclusão da troca.
+
+## Integrantes
+
+- Rafael Rodrigues
+- Gustavo Henrique
+- Marcelo Liryo
+- Janderson Blanski
 
 ## Estrutura
 
@@ -9,10 +16,13 @@ Plataforma de Troca de Produtos Online desenvolvida para a AV4 de Linguagem de P
 - `frontend/src/app/usuarios` contém a listagem e o formulário de contas.
 - `frontend/src/app/itens` contém a listagem e o formulário de anúncios.
 - `frontend/src/app/catalogo` contém a busca pública de anúncios e seus filtros.
-- `frontend/src/app/propostas` contém o formulário de envio e o histórico de propostas.
+- `frontend/src/app/desejos` contém a lista de desejos (favoritos).
+- `frontend/src/app/propostas` contém o formulário de envio, o histórico e o diálogo de mensagens das propostas.
+- `frontend/src/app/avaliacoes` contém os diálogos e o serviço de avaliação e reputação.
 - `frontend/src/app/sessao` contém a tela de login, o serviço de sessão e o guard.
 - `frontend/src/app/shared` contém componentes usados em mais de uma página.
-- `backend/src/main/java/br/uneb/lp3/trocaemrede` organiza a API em `controller`, `service`, `repository`, `model` e `dto`.
+- `backend/src/main/java/br/uneb/lp3/trocaemrede` organiza a API em `controller`, `service`, `repository`, `model`, `dto`, `exception`, `security` e `config`.
+- `docs/api-troca-em-rede.http` contém a coleção de requisições HTTP cobrindo todos os endpoints da API.
 
 ## Executar localmente
 
@@ -196,6 +206,56 @@ Se outra requisição tentar aceitar uma proposta pela mesma mochila, ela aguard
 ### Da tela ao banco na conclusão
 
 Para concluir uma troca, abra a proposta **Aceita** em **Enviadas** ou **Recebidas** e confirme **Concluir troca** após a entrega. O Angular envia o ID, o controller identifica a conta pela sessão e o serviço verifica a participação, o aceite e a reserva de todos os itens. Na mesma transação do H2, a proposta passa a `CONCLUIDA` e o item desejado e todos os ofertados passam a `TROCADO`. As duas contas veem o resultado no histórico. Uma segunda tentativa recebe `409`.
+
+## API de avaliações (RF08)
+
+Após a conclusão de uma troca (`CONCLUIDA`), cada participante pode avaliar o outro uma única vez com nota de 1 a 5 e comentário opcional. O backend identifica automaticamente avaliador e avaliado a partir da sessão e da proposta.
+
+| Método e rota | Resultado |
+| --- | --- |
+| `POST /api/propostas/{id}/avaliacoes` | Registra avaliação após a troca concluída (`201`). Retorna `403` para terceiros e `409` se a proposta não estiver concluída ou se já tiver sido avaliada pela conta. |
+| `GET /api/propostas/{id}/avaliacoes` | Lista as avaliações registradas para a proposta (apenas participantes). |
+| `GET /api/usuarios/{id}/avaliacoes` | Retorna a média de notas, total e lista de avaliações recebidas por um usuário. |
+
+Exemplo de corpo JSON para `POST /api/propostas/{id}/avaliacoes`:
+
+```json
+{
+  "nota": 5,
+  "comentario": "Troca rápida e item em excelente estado."
+}
+```
+
+## API de lista de desejos (RF09)
+
+Usuários autenticados podem salvar anúncios de outras pessoas nos favoritos pelo **Catálogo** e gerenciá-los na tela **Favoritos** (`/desejos`).
+
+| Método e rota | Resultado |
+| --- | --- |
+| `GET /api/desejos` | Lista os anúncios salvos na lista de desejos da conta conectada. |
+| `POST /api/desejos/{itemId}` | Adiciona um anúncio de outro usuário aos favoritos (`201`). Retorna `409` para anúncio próprio ou duplicado e `404` se inexistente. |
+| `DELETE /api/desejos/{itemId}` | Remove o anúncio da lista de desejos (`204`). |
+
+## API de mensagens da proposta (RF10)
+
+Os dois participantes de uma proposta podem trocar mensagens vinculadas a ela enquanto a negociação estiver ativa (`PENDENTE` ou `ACEITA`). Depois que a proposta é encerrada, o histórico continua legível e novos envios retornam `409`.
+
+| Método e rota | Resultado |
+| --- | --- |
+| `GET /api/propostas/{id}/mensagens` | Lista as mensagens da proposta em ordem cronológica (apenas participantes). |
+| `POST /api/propostas/{id}/mensagens` | Envia uma mensagem vinculada à proposta (`201`). Retorna `400` se vazia, `403` para terceiros e `409` se a proposta estiver encerrada. |
+
+Exemplo de corpo JSON para `POST /api/propostas/{id}/mensagens`:
+
+```json
+{
+  "conteudo": "Podemos combinar a entrega na UNEB amanhã às 14h?"
+}
+```
+
+## Coleção de requisições
+
+O arquivo [docs/api-troca-em-rede.http](docs/api-troca-em-rede.http) reúne requisições prontas (compatível com a extensão REST Client do VS Code) cobrindo todos os endpoints, incluindo o fluxo de sessão (`JSESSIONID`) e CSRF (`X-XSRF-TOKEN`).
 
 ## Verificar
 

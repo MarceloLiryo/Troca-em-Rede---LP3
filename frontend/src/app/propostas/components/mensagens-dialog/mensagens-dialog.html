@@ -1,0 +1,72 @@
+<h2 mat-dialog-title>Mensagens — {{ dados.itemTitulo }}</h2>
+
+<mat-dialog-content class="conteudo">
+  <p class="subtitulo">Conversa com <strong>{{ dados.outraPessoa }}</strong></p>
+
+  @if (carregando()) {
+    <div class="estado" role="status">
+      <mat-spinner diameter="22" aria-hidden="true" />
+      <span>Carregando mensagens…</span>
+    </div>
+  } @else {
+    @if (erro()) {
+      <p class="erro" role="alert">{{ erro() }}</p>
+    }
+
+    @if (mensagens().length) {
+      <ul class="lista-mensagens" role="list" aria-label="Histórico de mensagens">
+        @for (msg of mensagens(); track msg.id) {
+          <li [class.propria]="msg.autorId === sessao.conta()?.id">
+            <div class="cabecalho-msg">
+              <strong>{{ msg.autorNome }}</strong>
+              <time [attr.datetime]="msg.enviadaEm">{{
+                msg.enviadaEm | date: "dd/MM/yyyy 'às' HH:mm"
+              }}</time>
+            </div>
+            <p class="texto">{{ msg.conteudo }}</p>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="vazio" role="status">Nenhuma mensagem trocada nesta proposta ainda.</p>
+    }
+
+    @if (podeEnviar) {
+      <form [formGroup]="form" (ngSubmit)="enviar()" class="formulario">
+        <mat-form-field appearance="outline">
+          <mat-label>Nova mensagem</mat-label>
+          <textarea
+            matInput
+            rows="2"
+            maxlength="500"
+            formControlName="conteudo"
+            placeholder="Combine detalhes da troca ou entrega…"
+          ></textarea>
+          @if (form.controls.conteudo.hasError('required') && form.controls.conteudo.touched) {
+            <mat-error>Escreva uma mensagem antes de enviar.</mat-error>
+          }
+          @if (form.controls.conteudo.hasError('maxlength')) {
+            <mat-error>A mensagem pode ter no máximo 500 caracteres.</mat-error>
+          }
+        </mat-form-field>
+        <div class="acoes-envio">
+          <button
+            matButton="filled"
+            type="submit"
+            [disabled]="form.invalid || enviando()"
+          >
+            {{ enviando() ? 'Enviando…' : 'Enviar mensagem' }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <p class="encerrada" role="status">
+        Esta proposta foi encerrada; o histórico permanece disponível apenas para leitura.
+      </p>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Fechar</button>
+</mat-dialog-actions>

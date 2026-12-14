@@ -24,6 +24,7 @@ import br.uneb.lp3.trocaemrede.model.StatusItem;
 import br.uneb.lp3.trocaemrede.model.Usuario;
 import br.uneb.lp3.trocaemrede.repository.CategoriaRepository;
 import br.uneb.lp3.trocaemrede.repository.ControleTrocaRepository;
+import br.uneb.lp3.trocaemrede.repository.ItemDesejoRepository;
 import br.uneb.lp3.trocaemrede.repository.ItemRepository;
 import br.uneb.lp3.trocaemrede.repository.PropostaRepository;
 import br.uneb.lp3.trocaemrede.repository.UsuarioRepository;
@@ -37,14 +38,16 @@ public class ItemService {
     private final UsuarioRepository usuarios;
     private final ControleTrocaRepository controle;
     private final PropostaRepository propostas;
+    private final ItemDesejoRepository desejos;
 
     public ItemService(ItemRepository itens, CategoriaRepository categorias, UsuarioRepository usuarios,
-            ControleTrocaRepository controle, PropostaRepository propostas) {
+            ControleTrocaRepository controle, PropostaRepository propostas, ItemDesejoRepository desejos) {
         this.itens = itens;
         this.categorias = categorias;
         this.usuarios = usuarios;
         this.controle = controle;
         this.propostas = propostas;
+        this.desejos = desejos;
     }
 
     public List<ItemDTO> listar(Long contaId) {
@@ -101,6 +104,7 @@ public class ItemService {
         item.atualizarDados(dados.titulo().strip(), dados.descricao().strip(), categoria,
                 dados.estadoConservacao(), normalizarFoto(dados.fotoUrl()));
         ItemDTO atualizado = paraDTO(item);
+        // Se o conteúdo do anúncio mudou de fato, propostas pendentes ficam desatualizadas para não trocar sob outra descrição.
         if (!anterior.equals(atualizado)) {
             propostas.buscarPendentesComItens(List.of(id)).forEach(PropostaTroca::desatualizar);
         }
@@ -113,6 +117,8 @@ public class ItemService {
         Item item = buscarItemDoTitular(id, contaId);
         verificarDisponibilidade(item);
         try {
+            // Remove favoritos vinculados antes da exclusão para evitar erro de chave estrangeira em anúncios sem propostas.
+            desejos.deleteByItem_Id(id);
             itens.delete(item);
             itens.flush();
         } catch (DataIntegrityViolationException erro) {

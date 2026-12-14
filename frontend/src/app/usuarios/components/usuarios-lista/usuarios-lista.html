@@ -8,8 +8,16 @@
           >
           <mat-card-subtitle>{{ usuario.cidade }}</mat-card-subtitle>
         </mat-card-header>
-        @if (usuario.id === contaId()) {
-          <mat-card-actions align="end">
+        <mat-card-actions align="end">
+          <button
+            mat-button
+            type="button"
+            [attr.aria-label]="'Ver avaliações de ' + usuario.nome"
+            (click)="verAvaliacoes.emit(usuario)"
+          >
+            Avaliações
+          </button>
+          @if (usuario.id === contaId()) {
             <a
               mat-button
               [routerLink]="['/usuarios', 'edit', usuario.id]"
@@ -25,8 +33,8 @@
             >
               Excluir
             </button>
-          </mat-card-actions>
-        }
+          }
+        </mat-card-actions>
       </mat-card>
     </li>
   }

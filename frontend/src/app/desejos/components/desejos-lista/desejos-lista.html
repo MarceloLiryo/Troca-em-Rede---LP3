@@ -1,0 +1,59 @@
+<ul class="lista" role="list" aria-label="Itens na lista de desejos">
+  @for (desejo of desejos(); track desejo.id) {
+    <li>
+      <mat-card appearance="outlined">
+        @if (desejo.fotoUrl) {
+          <img
+            mat-card-image
+            class="foto"
+            [src]="desejo.fotoUrl"
+            [alt]="desejo.titulo"
+            loading="lazy"
+          />
+        }
+
+        <mat-card-header>
+          <mat-card-title
+            ><h2>{{ desejo.titulo }}</h2></mat-card-title
+          >
+          <mat-card-subtitle>
+            {{ desejo.categoriaNome }} · {{ estadosConservacao[desejo.estadoConservacao] }} · Por
+            {{ desejo.proprietarioNome }}
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <p>{{ desejo.descricao }}</p>
+          <div class="meta">
+            <span class="status" [class.disponivel]="desejo.status === 'DISPONIVEL'">{{
+              statusItem[desejo.status]
+            }}</span>
+            <time class="data" [attr.datetime]="desejo.salvoEm">
+              Salvo em {{ desejo.salvoEm | date: 'dd/MM/yyyy' }}
+            </time>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions align="end">
+          <button
+            mat-button
+            type="button"
+            [disabled]="removendo()"
+            [attr.aria-label]="'Remover ' + desejo.titulo + ' dos favoritos'"
+            (click)="remover.emit(desejo)"
+          >
+            Remover
+          </button>
+          @if (desejo.status === 'DISPONIVEL') {
+            <a
+              matButton="filled"
+              [routerLink]="['/propostas', 'nova', desejo.itemId]"
+              [attr.aria-label]="'Propor troca por ' + desejo.titulo"
+              >Propor troca</a
+            >
+          }
+        </mat-card-actions>
+      </mat-card>
+    </li>
+  }
+</ul>

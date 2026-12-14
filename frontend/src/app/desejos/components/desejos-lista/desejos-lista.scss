@@ -1,0 +1,50 @@
+.lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+mat-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.foto {
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+mat-card-content {
+  flex: 1;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.status {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.status.disponivel {
+  background: rgba(25, 135, 84, 0.14);
+  color: #146c43;
+}
+
+.data {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}

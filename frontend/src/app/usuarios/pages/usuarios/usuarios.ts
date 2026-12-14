@@ -7,6 +7,10 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router, RouterLink } from '@angular/router';
 import { filter, finalize, switchMap, tap } from 'rxjs';
 
+import {
+  DadosReputacaoDialog,
+  ReputacaoDialog,
+} from '../../../avaliacoes/components/reputacao-dialog/reputacao-dialog';
 import { Confirmacao, DadosConfirmacao } from '../../../shared/components/confirmacao/confirmacao';
 import { mensagemErroDaApi } from '../../../shared/http/mensagem-erro';
 import { SessaoService } from '../../../sessao/services/sessao-service';
@@ -60,6 +64,13 @@ export class Usuarios {
         error: (erro: unknown) =>
           this.erroLista.set(mensagemErroDaApi(erro, 'Não foi possível carregar os usuários.')),
       });
+  }
+
+  protected verAvaliacoes(usuario: UsuarioResumo): void {
+    this.dialog.open<ReputacaoDialog, DadosReputacaoDialog>(ReputacaoDialog, {
+      data: { usuarioId: usuario.id, usuarioNome: usuario.nome },
+      width: '28rem',
+    });
   }
 
   protected confirmarExclusao(usuario: UsuarioResumo): void {

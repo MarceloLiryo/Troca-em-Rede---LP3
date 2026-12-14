@@ -1,0 +1,41 @@
+<h2 mat-dialog-title>Avaliações de {{ dados.usuarioNome }}</h2>
+
+<mat-dialog-content class="conteudo">
+  @if (carregando()) {
+    <div class="estado" role="status">
+      <mat-spinner diameter="22" aria-hidden="true" />
+      <span>Carregando avaliações…</span>
+    </div>
+  } @else if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  } @else if (resumo(); as r) {
+    @if (r.totalAvaliacoes === 0) {
+      <p role="status">Este usuário ainda não recebeu avaliações.</p>
+    } @else {
+      <p class="resumo">
+        Média: <strong>{{ r.mediaNotas | number: '1.1-1' }}/5</strong> ({{ r.totalAvaliacoes }}
+        {{ r.totalAvaliacoes === 1 ? 'avaliação' : 'avaliações' }})
+      </p>
+      <ul class="lista" role="list">
+        @for (a of r.avaliacoes; track a.id) {
+          <li>
+            <div class="linha">
+              <strong>{{ a.avaliadorNome }}</strong>
+              <span class="nota">Nota {{ a.nota }}/5</span>
+            </div>
+            @if (a.comentario) {
+              <p class="comentario">{{ a.comentario }}</p>
+            }
+            <time class="data" [attr.datetime]="a.criadaEm">{{
+              a.criadaEm | date: "dd/MM/yyyy 'às' HH:mm"
+            }}</time>
+          </li>
+        }
+      </ul>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Fechar</button>
+</mat-dialog-actions>
