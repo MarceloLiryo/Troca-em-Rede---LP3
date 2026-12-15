@@ -57,13 +57,6 @@
           </mat-card>
         }
         @case ('sucesso') {
-          @if (estado.categorias.length === 5) {
-            <div class="controle-orbita-categorias">
-              <button mat-stroked-button type="button" (click)="orbitaPausada.set(!orbitaPausada())">
-                {{ orbitaPausada() ? 'Retomar órbita' : 'Pausar órbita' }}
-              </button>
-            </div>
-          }
           <ul
             class="lista-categorias"
             [class.lista-orbital]="estado.categorias.length === 5"
@@ -78,12 +71,14 @@
                   [queryParams]="{ categoriaId: categoria.id }"
                 >
                   <mat-card appearance="outlined" class="cartao-categoria">
-                    <span class="icone-categoria">
-                      <mat-icon fontSet="material-icons-outlined" aria-hidden="true">
-                        {{ icones[categoria.codigo] ?? 'category' }}
-                      </mat-icon>
-                    </span>
-                    <h3>{{ categoria.nome }}</h3>
+                    <div class="titulo-categoria">
+                      <span class="icone-categoria">
+                        <mat-icon fontSet="material-icons-outlined" aria-hidden="true">
+                          {{ icones[categoria.codigo] ?? 'category' }}
+                        </mat-icon>
+                      </span>
+                      <h3>{{ categoria.nome }}</h3>
+                    </div>
                     <p>{{ categoria.descricao }}</p>
                   </mat-card>
                 </a>
@@ -92,6 +87,13 @@
               <li class="estado" role="status">Nenhuma categoria cadastrada.</li>
             }
           </ul>
+          @if (estado.categorias.length === 5) {
+            <div class="controle-orbita-categorias">
+              <button mat-stroked-button type="button" (click)="orbitaPausada.set(!orbitaPausada())">
+                {{ orbitaPausada() ? 'Retomar órbita' : 'Pausar órbita' }}
+              </button>
+            </div>
+          }
         }
       }
     }
