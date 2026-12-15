@@ -39,6 +39,7 @@ export class Inicio {
   ];
   protected readonly fotoAtual = signal(0);
   protected readonly fotosPausadas = signal(false);
+  protected readonly orbitaPausada = signal(false);
 
   protected readonly icones: Partial<Record<string, string>> = {
     CASA_E_JARDIM: 'yard',

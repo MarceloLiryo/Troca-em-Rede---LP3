@@ -126,7 +126,9 @@ app-root {
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .cartao-interativo {
-    transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+    transition:
+      transform 180ms ease-out,
+      box-shadow 180ms ease-out;
   }
 
   .foto-cartao img {
@@ -162,45 +164,89 @@ app-root {
   }
 }
 
-.orbita-categorias {
+.controle-orbita-categorias {
   display: none;
 }
 
+@property --angulo-orbita-categorias {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --mistura-orbita-categorias {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
 @media (min-width: 53rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .orbita-categorias {
-    position: relative;
-    display: block;
-    width: 24rem;
-    height: 7rem;
-    margin: 0 auto 2rem;
-    pointer-events: none;
+  .controle-orbita-categorias {
+    display: flex;
+    justify-content: center;
+  }
 
-    &::before {
-      position: absolute;
-      inset: 0.75rem 1rem;
-      border: 1px dashed var(--borda);
-      border-radius: 50%;
-      content: '';
+  .categorias .lista-orbital {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    padding-block: 3rem;
+
+    > li {
+      grid-column: span 2;
+      --angulo: calc(var(--ordem-categoria) * 72deg + var(--angulo-orbita-categorias));
+      --deslocamento-x: 0%;
+      --deslocamento-y: calc(50% + 0.5rem);
+      --mistura-orbita-categorias: 1;
+      transform: translate(
+          calc(
+            var(--mistura-orbita-categorias) *
+              (cos(var(--angulo)) * (100% + 1rem) + var(--deslocamento-x))
+          ),
+          calc(
+            var(--mistura-orbita-categorias) *
+              (sin(var(--angulo)) * (50% + 3rem) + var(--deslocamento-y))
+          )
+        )
+        scale(calc(1 - var(--mistura-orbita-categorias) * 0.35));
+      animation: girar-categorias 22s linear infinite;
+      transition: --mistura-orbita-categorias 450ms ease;
     }
-  }
 
-  .objeto-orbita {
-    position: absolute;
-    offset-path: ellipse(11rem 2.75rem at 50% 50%);
-    offset-rotate: 0deg;
-    offset-distance: calc(var(--ordem) * 20%);
-    animation: circular-categorias 4s ease-out forwards;
-    transition: opacity 240ms ease-out;
-  }
+    > li:first-child {
+      --deslocamento-x: calc(100% + 1rem);
+    }
 
-  .categorias:is(:hover, :focus-within) .objeto-orbita {
-    animation-play-state: paused;
-    opacity: 0.2;
+    > li:nth-child(3) {
+      --deslocamento-x: calc(-100% - 1rem);
+    }
+
+    > li:nth-child(4) {
+      grid-column: 2 / span 2;
+      --deslocamento-x: calc(50% + 0.5rem);
+    }
+
+    > li:nth-child(5) {
+      --deslocamento-x: calc(-50% - 0.5rem);
+    }
+
+    > li:nth-child(n + 4) {
+      --deslocamento-y: calc(-50% - 0.5rem);
+    }
+
+    &:is(:hover, :focus-within, .orbita-pausada) > li {
+      --mistura-orbita-categorias: 0;
+      animation-play-state: paused;
+    }
+
+    &:focus-within > li {
+      transition-duration: 0ms;
+    }
   }
 }
 
-@keyframes circular-categorias {
+@keyframes girar-categorias {
   to {
-    offset-distance: calc(var(--ordem) * 20% + 35%);
+    --angulo-orbita-categorias: 360deg;
   }
 }
