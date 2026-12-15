@@ -50,6 +50,37 @@ app-root {
   margin-inline: auto;
 }
 
+.foto-cartao {
+  overflow: hidden;
+  border-radius: inherit;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+@media (hover: hover) {
+  .cartao-interativo:hover {
+    box-shadow: 0 0.375rem 1rem rgb(37 61 48 / 12%);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cartao-interativo {
+    transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+  }
+
+  .foto-cartao img {
+    transition: transform 320ms ease-out;
+  }
+
+  li:hover > .cartao-interativo {
+    transform: translateY(-2px);
+  }
+
+  li:hover > .cartao-interativo .foto-cartao img {
+    transform: scale(1.045);
+  }
+}
+
 .rodape {
   margin-block-start: auto;
   border-block-start: 1px solid var(--borda);

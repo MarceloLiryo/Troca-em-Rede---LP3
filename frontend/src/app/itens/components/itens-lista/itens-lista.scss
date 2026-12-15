@@ -54,4 +54,21 @@ h2 {
 
 mat-card-actions {
   margin-block-start: auto;
+  flex-wrap: wrap;
+}
+
+.coracao.favorito {
+  color: #a32a46;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .coracao.pulsar {
+    animation: pulsar-coracao 320ms ease-out;
+  }
+}
+
+@keyframes pulsar-coracao {
+  45% {
+    transform: scale(1.3);
+  }
 }
