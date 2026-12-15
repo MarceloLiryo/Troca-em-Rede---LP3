@@ -17,6 +17,69 @@
   gap: 0.5rem;
 }
 
+.selecao-nota {
+  min-inline-size: 0;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    font-weight: 600;
+  }
+}
+
+.opcoes-nota {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 2.75rem));
+}
+
+.estrela {
+  position: relative;
+  display: grid;
+  min-block-size: 2.75rem;
+  place-items: center;
+  border-radius: 0.5rem;
+  color: #81520e;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    clip-path: inset(50%);
+  }
+
+  mat-icon {
+    grid-area: 1 / 1;
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--verde-escuro);
+    outline-offset: -2px;
+  }
+}
+
+.estrela-cheia {
+  visibility: hidden;
+}
+
+.estrela:has(input:checked, ~ .estrela input:checked) .estrela-cheia {
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .opcoes-nota:has(.estrela:hover) {
+    .estrela .estrela-cheia {
+      visibility: hidden;
+    }
+
+    .estrela:is(:hover, :has(~ .estrela:hover)) .estrela-cheia {
+      visibility: visible;
+    }
+  }
+}
+
 .lista-avaliacoes {
   list-style: none;
   margin: 0.5rem 0 0;

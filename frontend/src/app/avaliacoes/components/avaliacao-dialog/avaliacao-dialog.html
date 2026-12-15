@@ -35,19 +35,37 @@
 
     @if (!jaAvaliou()) {
       <form [formGroup]="form" (ngSubmit)="enviar()" class="formulario">
-        <p>Como foi a troca com <strong>{{ dados.outraPessoa }}</strong>?</p>
+        <p>
+          Como foi a troca com <strong>{{ dados.outraPessoa }}</strong>?
+        </p>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Nota (1 a 5)</mat-label>
-          <mat-select formControlName="nota" required>
+        <fieldset class="selecao-nota">
+          <legend>Nota (1 a 5)</legend>
+          <div class="opcoes-nota">
             @for (n of notas; track n) {
-              <mat-option [value]="n">{{ n }} {{ n === 1 ? 'estrela' : 'estrelas' }}</mat-option>
+              <label class="estrela">
+                <input
+                  type="radio"
+                  name="nota"
+                  formControlName="nota"
+                  [value]="n"
+                  [attr.aria-label]="n + (n === 1 ? ' estrela' : ' estrelas')"
+                  required
+                />
+                <mat-icon fontSet="material-icons-outlined" aria-hidden="true"
+                  >star_border</mat-icon
+                >
+                <mat-icon
+                  class="estrela-cheia"
+                  fontSet="material-icons-outlined"
+                  aria-hidden="true"
+                >
+                  star
+                </mat-icon>
+              </label>
             }
-          </mat-select>
-          @if (form.controls.nota.invalid && form.controls.nota.touched) {
-            <mat-error>Selecione uma nota de 1 a 5.</mat-error>
-          }
-        </mat-form-field>
+          </div>
+        </fieldset>
 
         <mat-form-field appearance="outline">
           <mat-label>Comentário (opcional)</mat-label>

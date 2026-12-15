@@ -120,10 +120,13 @@
 
 .categorias {
   margin-block: clamp(2.5rem, 5vw, 4.25rem);
-  scroll-margin-top: 5.5rem;
+  padding-block: clamp(2rem, 5vw, 4rem);
+  border-block-start: 1px solid var(--borda);
+  scroll-margin-top: 8rem;
 
   h2 {
-    margin: 0 0 1.25rem;
+    margin: 0 0 2rem;
+    text-align: center;
     color: var(--verde-escuro);
     font-family: var(--fonte-titulo);
     font-size: clamp(2.25rem, 4vw, 3.25rem);
@@ -133,12 +136,32 @@
 }
 
 .lista-categorias {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-  gap: 0.875rem;
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  max-width: 68rem;
+  margin: 0 auto;
   padding: 0;
   list-style: none;
+
+  > li {
+    flex: 0 1 calc((100% - 2rem) / 3);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 52rem) {
+  .lista-categorias > li {
+    flex-basis: calc((100% - 1rem) / 2);
+  }
+}
+
+@media (max-width: 36rem) {
+  .lista-categorias > li {
+    flex-basis: 100%;
+  }
 }
 
 .link-categoria {
@@ -166,25 +189,33 @@
   );
 
   height: 100%;
-  padding: 1rem;
+  padding: clamp(1.125rem, 3vw, 2rem);
 
   h3 {
-    margin: 0.75rem 0 0.25rem;
+    margin: 0;
+    min-width: 0;
     color: var(--verde-escuro);
-    font-size: 1rem;
+    font-size: 1.15rem;
     line-height: 1.35;
   }
 
   p {
-    margin: 0;
+    margin: 0.625rem 0 0;
     color: var(--texto-secundario);
-    font-size: 0.9rem;
+    font-size: 1rem;
     line-height: 1.45;
   }
 }
 
+.titulo-categoria {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
 .icone-categoria {
   display: grid;
+  flex: none;
   width: 2.5rem;
   height: 2.5rem;
   place-items: center;

@@ -37,21 +37,27 @@ h2 {
   font-weight: 700;
 }
 
-.status {
-  display: inline-block;
+.status-item {
   margin-block-end: 0.5rem;
-  padding: 0.25rem 0.65rem;
-  border-radius: 1rem;
-  background: var(--fundo);
-  color: var(--texto-secundario);
-  font-size: 0.875rem;
-}
-
-.status.disponivel {
-  background: #e8eee3;
-  color: var(--verde-escuro);
 }
 
 mat-card-actions {
   margin-block-start: auto;
+  flex-wrap: wrap;
+}
+
+.coracao.favorito {
+  color: #a32a46;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .coracao.pulsar {
+    animation: pulsar-coracao 320ms ease-out;
+  }
+}
+
+@keyframes pulsar-coracao {
+  45% {
+    transform: scale(1.3);
+  }
 }

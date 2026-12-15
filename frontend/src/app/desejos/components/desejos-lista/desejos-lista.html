@@ -1,15 +1,11 @@
 <ul class="lista" role="list" aria-label="Itens na lista de desejos">
   @for (desejo of desejos(); track desejo.id) {
     <li>
-      <mat-card appearance="outlined">
+      <mat-card appearance="outlined" class="cartao-interativo">
         @if (desejo.fotoUrl) {
-          <img
-            mat-card-image
-            class="foto"
-            [src]="desejo.fotoUrl"
-            [alt]="desejo.titulo"
-            loading="lazy"
-          />
+          <div class="foto-cartao">
+            <img class="foto" [src]="desejo.fotoUrl" [alt]="desejo.titulo" loading="lazy" />
+          </div>
         }
 
         <mat-card-header>
@@ -25,7 +21,7 @@
         <mat-card-content>
           <p>{{ desejo.descricao }}</p>
           <div class="meta">
-            <span class="status" [class.disponivel]="desejo.status === 'DISPONIVEL'">{{
+            <span class="badge-status" [attr.data-status]="desejo.status">{{
               statusItem[desejo.status]
             }}</span>
             <time class="data" [attr.datetime]="desejo.salvoEm">

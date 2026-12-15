@@ -3,11 +3,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { RouterLink } from '@angular/router';
 
+import { AvatarIniciais } from '../../../shared/components/avatar-iniciais/avatar-iniciais';
 import { UsuarioResumo } from '../../models/usuario';
 
 @Component({
   selector: 'app-usuarios-lista',
-  imports: [MatButtonModule, MatCardModule, RouterLink],
+  imports: [AvatarIniciais, MatButtonModule, MatCardModule, RouterLink],
   templateUrl: './usuarios-lista.html',
   styleUrl: './usuarios-lista.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

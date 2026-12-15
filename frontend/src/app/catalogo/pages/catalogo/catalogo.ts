@@ -59,6 +59,7 @@ export class Catalogo {
   protected readonly categorias = signal<Categoria[]>([]);
   protected readonly resultado = signal<PaginaCatalogo | null>(null);
   protected readonly favoritosIds = signal<number[]>([]);
+  protected readonly favoritoAnimadoId = signal<number | null>(null);
   protected readonly salvandoFavorito = signal(false);
   protected readonly estados = Object.entries(estadosConservacao);
 
@@ -128,6 +129,7 @@ export class Catalogo {
           this.favoritosIds.update((atual) =>
             jaFavoritado ? atual.filter((id) => id !== item.id) : [...atual, item.id],
           );
+          this.favoritoAnimadoId.set(jaFavoritado ? null : item.id);
           this.snackBar.open(
             jaFavoritado ? 'Anúncio removido dos favoritos.' : 'Anúncio salvo na lista de desejos.',
             'Fechar',
@@ -169,6 +171,7 @@ export class Catalogo {
   }
 
   private consultar(filtros: FiltrosCatalogo) {
+    this.favoritoAnimadoId.set(null);
     this.carregando.set(true);
     this.erro.set('');
     return this.catalogo.listar(filtros).pipe(

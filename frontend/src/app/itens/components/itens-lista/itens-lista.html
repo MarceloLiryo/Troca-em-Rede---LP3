@@ -1,15 +1,11 @@
 <ul class="lista" role="list" aria-label="Anúncios cadastrados">
   @for (item of itens(); track item.id) {
     <li>
-      <mat-card appearance="outlined">
+      <mat-card appearance="outlined" class="cartao-interativo">
         @if (item.fotoUrl) {
-          <img
-            mat-card-image
-            class="foto"
-            [src]="item.fotoUrl"
-            [alt]="item.titulo"
-            loading="lazy"
-          />
+          <div class="foto-cartao">
+            <img class="foto" [src]="item.fotoUrl" [alt]="item.titulo" loading="lazy" />
+          </div>
         }
 
         <mat-card-header>
@@ -24,7 +20,7 @@
 
         <mat-card-content>
           <p>{{ item.descricao }}</p>
-          <span class="status" [class.disponivel]="item.status === 'DISPONIVEL'">{{
+          <span class="badge-status status-item" [attr.data-status]="item.status">{{
             statusItem[item.status]
           }}</span>
         </mat-card-content>
@@ -48,19 +44,28 @@
             </button>
           </mat-card-actions>
         } @else if (permitePropor() && !itensPropriosIds().includes(item.id)) {
+          @let favorito = favoritosIds().includes(item.id);
           <mat-card-actions align="end">
             <button
               mat-button
               type="button"
               [disabled]="salvandoFavorito()"
               [attr.aria-label]="
-                favoritosIds().includes(item.id)
+                favorito
                   ? 'Remover ' + item.titulo + ' dos favoritos'
                   : 'Salvar ' + item.titulo + ' nos favoritos'
               "
               (click)="alternarFavorito.emit(item)"
             >
-              {{ favoritosIds().includes(item.id) ? 'Remover favorito' : 'Favoritar' }}
+              <mat-icon
+                class="coracao"
+                fontSet="material-icons-outlined"
+                [class.favorito]="favorito"
+                [class.pulsar]="item.id === favoritoAnimadoId()"
+                aria-hidden="true"
+                >{{ favorito ? 'favorite' : 'favorite_border' }}</mat-icon
+              >
+              {{ favorito ? 'Remover favorito' : 'Favoritar' }}
             </button>
             <a
               mat-button

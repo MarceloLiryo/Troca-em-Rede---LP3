@@ -1,7 +1,10 @@
 package br.uneb.lp3.trocaemrede.security;
 
+import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -17,6 +20,17 @@ import br.uneb.lp3.trocaemrede.repository.UsuarioRepository;
 
 @Configuration
 public class SegurancaConfig {
+
+    @Bean
+    @Profile("demo")
+    @Order(1)
+    SecurityFilterChain consoleH2(HttpSecurity http) throws Exception {
+        return http.securityMatcher(PathRequest.toH2Console())
+                .authorizeHttpRequests(acesso -> acesso.anyRequest().permitAll())
+                .csrf(csrf -> csrf.disable())
+                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
+                .build();
+    }
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {

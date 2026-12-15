@@ -13,7 +13,9 @@
                   {{ tipo() === 'enviadas' ? 'Para' : 'De' }} {{ proposta.outraPessoa }}
                 </mat-card-subtitle>
               </div>
-              <span class="status">{{ rotulos[proposta.status] }}</span>
+              <span class="badge-status" [attr.data-status]="proposta.status">
+                {{ rotulos[proposta.status] }}
+              </span>
             </div>
           </mat-card-header>
 

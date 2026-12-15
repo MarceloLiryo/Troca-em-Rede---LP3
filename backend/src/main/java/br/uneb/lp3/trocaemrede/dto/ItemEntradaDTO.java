@@ -5,8 +5,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
-import org.hibernate.validator.constraints.URL;
-
 import br.uneb.lp3.trocaemrede.model.EstadoConservacao;
 
 public record ItemEntradaDTO(
@@ -25,7 +23,7 @@ public record ItemEntradaDTO(
         @NotNull(message = "Selecione o estado de conservação.")
         EstadoConservacao estadoConservacao,
 
-        @URL(regexp = "(?i)^https?://[^/\\s]+.*$", message = "Informe uma URL de foto com http:// ou https://.")
+        @FotoUrl
         @Size(max = 2048, message = "Use até 2048 caracteres na URL da foto.")
         String fotoUrl) {
 }

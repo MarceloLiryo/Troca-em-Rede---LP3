@@ -1,133 +1,322 @@
-### Coleção de Requisições — Troca em Rede (AV4 LP3)
-### Compatível com REST Client (VS Code) / clientes HTTP.
-### Pré-requisito: backend rodando em http://localhost:8080 (perfil demo).
+# Troca em Rede | VS Code REST Client
+# Execute em ordem após reiniciar o perfil demo, com a opção rememberCookiesForSubsequentRequests ativa.
+# O GET de sessão devolve em X-XSRF-TOKEN o valor puro do cookie. O cliente mantém os cookies.
+# Para repetir apenas os casos de erro, entre como Amanda e consulte a sessão dela.
+@api = http://127.0.0.1:8080/api
 
-@baseUrl = http://localhost:8080
+### 1. Categorias públicas (200)
+# @name categorias
+GET {{api}}/categorias
 
-### 1. Consultar categorias (público)
-GET {{baseUrl}}/api/categorias
+### 2. Catálogo com os três filtros e paginação (200)
+# @name catalogo
+GET {{api}}/catalogo?busca=mochila&categoriaId=5&estadoConservacao=COMO_NOVO&pagina=0&tamanho=6
 
-### 2. Consultar catálogo público com filtros e paginação
-GET {{baseUrl}}/api/catalogo?busca=mochila&pagina=0&tamanho=6
+### 3. Obter o token inicial (204)
+# @name inicio
+GET {{api}}/sessao
 
-### 3. Consultar sessão inicial (obtém cookie XSRF-TOKEN)
-# @name sessaoInicial
-GET {{baseUrl}}/api/sessao
-
-### 4. Login como Amanda (perfil demo: lp3demo)
-### Substitua o X-XSRF-TOKEN pelo valor do cookie XSRF-TOKEN retornado no passo 3.
-POST {{baseUrl}}/api/sessao
-Content-Type: application/x-www-form-urlencoded
-X-XSRF-TOKEN: {{sessaoInicial.response.headers.Set-Cookie}}
-
-email=amanda@example.com&senha=lp3demo
-
-### 5. Consultar sessão autenticada
-GET {{baseUrl}}/api/sessao
-
-### 6. Listar usuários (autenticado)
-GET {{baseUrl}}/api/usuarios
-
-### 7. Cadastrar novo usuário (público)
-POST {{baseUrl}}/api/usuarios
+### 4. Criar uma conta temporária (201)
+# @name cadastro
+POST {{api}}/usuarios
+X-XSRF-TOKEN: {{inicio.response.headers.X-XSRF-TOKEN}}
 Content-Type: application/json
 
 {
   "dados": {
     "nome": "Rita Porto",
-    "email": "rita@example.com",
+    "email": "rita.av4@example.com",
     "cidade": "Salvador",
     "telefone": "(71) 90000-0099"
   },
   "senha": "demo-rita-2026"
 }
 
-### 8. Listar meus anúncios
-GET {{baseUrl}}/api/itens
+### 5. Entrar como Rita (204)
+# @name loginRita
+POST {{api}}/sessao
+X-XSRF-TOKEN: {{inicio.response.headers.X-XSRF-TOKEN}}
+Content-Type: application/x-www-form-urlencoded
 
-### 9. Criar novo anúncio
-POST {{baseUrl}}/api/itens
+email=rita.av4@example.com&senha=demo-rita-2026
+
+### 6. Conferir a conta e renovar o token de Rita (200)
+# @name sessaoRita
+GET {{api}}/sessao
+
+### 7. Listar usuários (200)
+# @name usuarios
+GET {{api}}/usuarios
+
+### 8. Consultar o cadastro de Rita (200)
+# @name titular
+GET {{api}}/usuarios/{{cadastro.response.body.$.id}}
+
+### 9. Editar o próprio cadastro (200)
+# @name editarConta
+PUT {{api}}/usuarios/{{cadastro.response.body.$.id}}
+X-XSRF-TOKEN: {{sessaoRita.response.headers.X-XSRF-TOKEN}}
+Content-Type: application/json
+
+{
+  "nome": "Rita Porto",
+  "email": "rita.av4@example.com",
+  "cidade": "Camaçari",
+  "telefone": "(71) 90000-0099"
+}
+
+### 10. Excluir Rita e encerrar sua sessão (204)
+# @name excluirConta
+DELETE {{api}}/usuarios/{{cadastro.response.body.$.id}}
+X-XSRF-TOKEN: {{sessaoRita.response.headers.X-XSRF-TOKEN}}
+
+### 11. Obter o token antes de entrar como Amanda (204)
+# @name antesAmanda
+GET {{api}}/sessao
+
+### 12. Entrar como Amanda (204)
+# @name loginAmanda
+POST {{api}}/sessao
+X-XSRF-TOKEN: {{antesAmanda.response.headers.X-XSRF-TOKEN}}
+Content-Type: application/x-www-form-urlencoded
+
+email=amanda@example.com&senha=lp3demo
+
+### 13. Conferir a conta e renovar o token de Amanda (200)
+# @name sessaoAmanda
+GET {{api}}/sessao
+
+### 14. ID negativo (400)
+# @name idInvalido
+GET {{api}}/itens/-1
+
+### 15. Título obrigatório em branco (400)
+# @name corpoInvalido
+POST {{api}}/itens
+X-XSRF-TOKEN: {{sessaoAmanda.response.headers.X-XSRF-TOKEN}}
+Content-Type: application/json
+
+{
+  "titulo": " ",
+  "descricao": "Exemplo",
+  "categoriaId": 2,
+  "estadoConservacao": "BOM"
+}
+
+### 16. Amanda tenta consultar a conversa entre Elisa e Camila (403)
+# @name terceiro
+GET {{api}}/propostas/5/mensagens
+
+### 17. Anúncio inexistente (404)
+# @name inexistente
+GET {{api}}/itens/999999
+
+### 18. Amanda tenta pedir o próprio item (409)
+# @name itemProprio
+POST {{api}}/propostas
+X-XSRF-TOKEN: {{sessaoAmanda.response.headers.X-XSRF-TOKEN}}
+Content-Type: application/json
+
+{
+  "itemDesejadoId": 1,
+  "itensOfertadosIds": [
+    2
+  ]
+}
+
+### 19. Meus anúncios (200)
+# @name itens
+GET {{api}}/itens
+
+### 20. Cadastrar anúncio temporário (201)
+# @name novoItem
+POST {{api}}/itens
+X-XSRF-TOKEN: {{sessaoAmanda.response.headers.X-XSRF-TOKEN}}
 Content-Type: application/json
 
 {
   "titulo": "Teclado mecânico",
-  "descricao": "Acompanha caixa e cabo USB-C.",
+  "descricao": "Com cabo USB-C.",
   "categoriaId": 2,
   "estadoConservacao": "BOM",
   "fotoUrl": null
 }
 
-### 10. Atualizar anúncio (substitua o ID)
-PUT {{baseUrl}}/api/itens/1
+### 21. Consultar anúncio criado (200)
+# @name verItem
+GET {{api}}/itens/{{novoItem.response.body.$.id}}
+
+### 22. Editar o mesmo anúncio (200)
+# @name editarItem
+PUT {{api}}/itens/{{novoItem.response.body.$.id}}
+X-XSRF-TOKEN: {{sessaoAmanda.response.headers.X-XSRF-TOKEN}}
 Content-Type: application/json
 
 {
-  "titulo": "Câmera analógica revisada",
-  "descricao": "Inclui alça, tampa da lente e estojo.",
+  "titulo": "Teclado mecânico",
+  "descricao": "Com cabo e caixa original.",
   "categoriaId": 2,
   "estadoConservacao": "BOM",
-  "fotoUrl": null
+  "fotoUrl": "/imagens/anuncios/teclado.jpg"
 }
 
-### 11. Adicionar anúncio de outro usuário à lista de desejos (RF09)
-POST {{baseUrl}}/api/desejos/4
+### 23. Excluir anúncio temporário (204)
+# @name excluirItem
+DELETE {{api}}/itens/{{novoItem.response.body.$.id}}
+X-XSRF-TOKEN: {{sessaoAmanda.response.headers.X-XSRF-TOKEN}}
 
-### 12. Listar lista de desejos (RF09)
-GET {{baseUrl}}/api/desejos
+### 24. Abrir a mochila de Bruno para troca (200)
+# @name mochila
+GET {{api}}/catalogo/4
 
-### 13. Remover anúncio da lista de desejos (RF09)
-DELETE {{baseUrl}}/api/desejos/4
+### 25. Adicionar a mochila aos favoritos (201)
+# @name favoritar
+POST {{api}}/desejos/4
+X-XSRF-TOKEN: {{sessaoAmanda.response.headers.X-XSRF-TOKEN}}
 
-### 14. Propor troca (RF04)
-POST {{baseUrl}}/api/propostas
+### 26. Consultar favoritos (200)
+# @name favoritos
+GET {{api}}/desejos
+
+### 27. Remover a mochila dos favoritos (204)
+# @name removerFavorito
+DELETE {{api}}/desejos/4
+X-XSRF-TOKEN: {{sessaoAmanda.response.headers.X-XSRF-TOKEN}}
+
+### 28. Criar uma proposta para cancelar (201)
+# @name cancelavel
+POST {{api}}/propostas
+X-XSRF-TOKEN: {{sessaoAmanda.response.headers.X-XSRF-TOKEN}}
+Content-Type: application/json
+
+{
+  "itemDesejadoId": 3,
+  "itensOfertadosIds": [
+    2
+  ]
+}
+
+### 29. Cancelar como proponente (204)
+# @name cancelar
+POST {{api}}/propostas/{{cancelavel.response.body.$.id}}/cancelamento
+X-XSRF-TOKEN: {{sessaoAmanda.response.headers.X-XSRF-TOKEN}}
+
+### 30. Criar outra proposta para recusa (201)
+# @name recusavel
+POST {{api}}/propostas
+X-XSRF-TOKEN: {{sessaoAmanda.response.headers.X-XSRF-TOKEN}}
+Content-Type: application/json
+
+{
+  "itemDesejadoId": 3,
+  "itensOfertadosIds": [
+    1
+  ]
+}
+
+### 31. Propor troca por dois itens (201)
+# @name troca
+POST {{api}}/propostas
+X-XSRF-TOKEN: {{sessaoAmanda.response.headers.X-XSRF-TOKEN}}
 Content-Type: application/json
 
 {
   "itemDesejadoId": 4,
-  "itensOfertadosIds": [1, 2],
-  "mensagem": "Tenho interesse na mochila, aceita esses dois itens?"
+  "itensOfertadosIds": [
+    1,
+    2
+  ],
+  "mensagem": "Aceita a câmera e os livros pela mochila?"
 }
 
-### 15. Listar histórico de propostas enviadas e recebidas (RF07)
-GET {{baseUrl}}/api/propostas
+### 32. Ver histórico de Amanda (200)
+# @name enviadas
+GET {{api}}/propostas
 
-### 16. Enviar mensagem vinculada à proposta (RF10)
-POST {{baseUrl}}/api/propostas/1/mensagens
+### 33. Enviar mensagem na proposta (201)
+# @name mensagem
+POST {{api}}/propostas/{{troca.response.body.$.id}}/mensagens
+X-XSRF-TOKEN: {{sessaoAmanda.response.headers.X-XSRF-TOKEN}}
 Content-Type: application/json
 
 {
-  "conteudo": "Podemos combinar a entrega na UNEB?"
+  "conteudo": "Podemos nos encontrar na biblioteca da UNEB?"
 }
 
-### 17. Listar mensagens da proposta (RF10)
-GET {{baseUrl}}/api/propostas/1/mensagens
+### 34. Tentar avaliar antes da conclusão (409)
+# @name antecipada
+POST {{api}}/propostas/{{troca.response.body.$.id}}/avaliacoes
+X-XSRF-TOKEN: {{sessaoAmanda.response.headers.X-XSRF-TOKEN}}
+Content-Type: application/json
 
-### 18. Aceitar proposta (executar logado como Bruno — dono do item 4)
-POST {{baseUrl}}/api/propostas/1/aceite
+{
+  "nota": 5
+}
 
-### 19. Recusar proposta (alternativa ao aceite, como Bruno)
-POST {{baseUrl}}/api/propostas/1/recusa
+### 35. Sair da conta de Amanda (204)
+# @name sairAmanda
+DELETE {{api}}/sessao
+X-XSRF-TOKEN: {{sessaoAmanda.response.headers.X-XSRF-TOKEN}}
 
-### 20. Cancelar proposta pendente (como Amanda)
-POST {{baseUrl}}/api/propostas/1/cancelamento
+### 36. Obter novo token após sair (204)
+# @name antesBruno
+GET {{api}}/sessao
 
-### 21. Concluir troca aceita (como Amanda ou Bruno — RF06)
-POST {{baseUrl}}/api/propostas/1/conclusao
+### 37. Entrar como Bruno (204)
+# @name loginBruno
+POST {{api}}/sessao
+X-XSRF-TOKEN: {{antesBruno.response.headers.X-XSRF-TOKEN}}
+Content-Type: application/x-www-form-urlencoded
 
-### 22. Avaliar outro participante após conclusão (RF08)
-POST {{baseUrl}}/api/propostas/1/avaliacoes
+email=bruno@example.com&senha=lp3demo
+
+### 38. Conferir a conta e renovar o token de Bruno (200)
+# @name sessaoBruno
+GET {{api}}/sessao
+
+### 39. Ver histórico de Bruno (200)
+# @name recebidas
+GET {{api}}/propostas
+
+### 40. Ler a mensagem de Amanda (200)
+# @name conversa
+GET {{api}}/propostas/{{troca.response.body.$.id}}/mensagens
+
+### 41. Recusar a oferta pelos fones (204)
+# @name recusar
+POST {{api}}/propostas/{{recusavel.response.body.$.id}}/recusa
+X-XSRF-TOKEN: {{sessaoBruno.response.headers.X-XSRF-TOKEN}}
+
+### 42. Aceitar a oferta pela mochila (204)
+# @name aceitar
+POST {{api}}/propostas/{{troca.response.body.$.id}}/aceite
+X-XSRF-TOKEN: {{sessaoBruno.response.headers.X-XSRF-TOKEN}}
+
+### 43. Confirmar a entrega (204)
+# @name concluir
+POST {{api}}/propostas/{{troca.response.body.$.id}}/conclusao
+X-XSRF-TOKEN: {{sessaoBruno.response.headers.X-XSRF-TOKEN}}
+
+### 44. Avaliar Amanda (201)
+# @name avaliar
+POST {{api}}/propostas/{{troca.response.body.$.id}}/avaliacoes
+X-XSRF-TOKEN: {{sessaoBruno.response.headers.X-XSRF-TOKEN}}
 Content-Type: application/json
 
 {
   "nota": 5,
-  "comentario": "Troca rápida e item em ótimo estado!"
+  "comentario": "Câmera e livros bem conservados."
 }
 
-### 23. Consultar avaliações de uma proposta (RF08)
-GET {{baseUrl}}/api/propostas/1/avaliacoes
+### 45. Ver avaliações da troca (200)
+# @name avaliacoes
+GET {{api}}/propostas/{{troca.response.body.$.id}}/avaliacoes
 
-### 24. Consultar reputação / avaliações recebidas de um usuário (RF08)
-GET {{baseUrl}}/api/usuarios/2/avaliacoes
+### 46. Consultar reputação de Amanda (200)
+# @name reputacao
+GET {{api}}/usuarios/{{sessaoAmanda.response.body.$.id}}/avaliacoes
 
-### 25. Encerrar sessão (logout)
-DELETE {{baseUrl}}/api/sessao
+### 47. Sair da conta de Bruno (204)
+# @name sairBruno
+DELETE {{api}}/sessao
+X-XSRF-TOKEN: {{sessaoBruno.response.headers.X-XSRF-TOKEN}}
