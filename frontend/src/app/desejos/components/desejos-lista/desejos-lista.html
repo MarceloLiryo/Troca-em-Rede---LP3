@@ -21,7 +21,7 @@
         <mat-card-content>
           <p>{{ desejo.descricao }}</p>
           <div class="meta">
-            <span class="status" [class.disponivel]="desejo.status === 'DISPONIVEL'">{{
+            <span class="badge-status" [attr.data-status]="desejo.status">{{
               statusItem[desejo.status]
             }}</span>
             <time class="data" [attr.datetime]="desejo.salvoEm">

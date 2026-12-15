@@ -38,19 +38,6 @@ mat-card-actions {
   margin-top: 0.75rem;
 }
 
-.status {
-  display: inline-block;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  background: rgba(0, 0, 0, 0.08);
-}
-
-.status.disponivel {
-  background: rgba(25, 135, 84, 0.14);
-  color: #146c43;
-}
-
 .data {
   font-size: 0.85rem;
   opacity: 0.75;

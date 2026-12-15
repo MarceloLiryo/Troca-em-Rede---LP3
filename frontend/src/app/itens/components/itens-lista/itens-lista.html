@@ -20,7 +20,7 @@
 
         <mat-card-content>
           <p>{{ item.descricao }}</p>
-          <span class="status" [class.disponivel]="item.status === 'DISPONIVEL'">{{
+          <span class="badge-status status-item" [attr.data-status]="item.status">{{
             statusItem[item.status]
           }}</span>
         </mat-card-content>

@@ -57,6 +57,67 @@ app-root {
   border-end-end-radius: 0;
 }
 
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: 1rem;
+  background: #e9eae6;
+  color: #40483f;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+
+  &::before {
+    content: '';
+    flex: 0 0 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &[data-status='DISPONIVEL'],
+  &[data-status='CONCLUIDA'] {
+    background: #e0efe2;
+    color: #26583a;
+  }
+
+  &[data-status='RESERVADO'],
+  &[data-status='PENDENTE'] {
+    background: #faeccf;
+    color: #684709;
+  }
+
+  &[data-status='TROCADO'],
+  &[data-status='ACEITA'] {
+    background: #e2edf7;
+    color: #285275;
+  }
+
+  &[data-status='RECUSADA'] {
+    background: #fae6e7;
+    color: #852f3b;
+  }
+
+  &[data-status='DESATUALIZADA'] {
+    background: #eee7f4;
+    color: #594273;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  app-root > router-outlet + * {
+    animation: aparecer-pagina 200ms ease-out;
+  }
+}
+
+@keyframes aparecer-pagina {
+  from {
+    opacity: 0.65;
+  }
+}
+
 @media (hover: hover) {
   .cartao-interativo:hover {
     box-shadow: 0 0.375rem 1rem rgb(37 61 48 / 12%);
