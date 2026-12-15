@@ -57,6 +57,17 @@
           </mat-card>
         }
         @case ('sucesso') {
+          @if (estado.categorias.length === 5) {
+            <div class="orbita-categorias" aria-hidden="true">
+              @for (categoria of estado.categorias; track categoria.id; let i = $index) {
+                <span class="icone-categoria objeto-orbita" [style.--ordem]="i">
+                  <mat-icon fontSet="material-icons-outlined">
+                    {{ icones[categoria.codigo] ?? 'category' }}
+                  </mat-icon>
+                </span>
+              }
+            </div>
+          }
           <ul class="lista-categorias" role="list">
             @for (categoria of estado.categorias; track categoria.id) {
               <li>

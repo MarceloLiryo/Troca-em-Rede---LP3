@@ -161,3 +161,46 @@ app-root {
     font-weight: 700;
   }
 }
+
+.orbita-categorias {
+  display: none;
+}
+
+@media (min-width: 53rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .orbita-categorias {
+    position: relative;
+    display: block;
+    width: 24rem;
+    height: 7rem;
+    margin: 0 auto 2rem;
+    pointer-events: none;
+
+    &::before {
+      position: absolute;
+      inset: 0.75rem 1rem;
+      border: 1px dashed var(--borda);
+      border-radius: 50%;
+      content: '';
+    }
+  }
+
+  .objeto-orbita {
+    position: absolute;
+    offset-path: ellipse(11rem 2.75rem at 50% 50%);
+    offset-rotate: 0deg;
+    offset-distance: calc(var(--ordem) * 20%);
+    animation: circular-categorias 4s ease-out forwards;
+    transition: opacity 240ms ease-out;
+  }
+
+  .categorias:is(:hover, :focus-within) .objeto-orbita {
+    animation-play-state: paused;
+    opacity: 0.2;
+  }
+}
+
+@keyframes circular-categorias {
+  to {
+    offset-distance: calc(var(--ordem) * 20% + 35%);
+  }
+}

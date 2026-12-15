@@ -44,10 +44,12 @@ public class DadosDeDemonstracao {
             String senha = "lp3demo";
             Usuario amanda = new Usuario("Amanda Lima", "amanda@example.com", "Salvador", "(71) 90000-0001", encoder.encode(senha));
             Usuario bruno = new Usuario("Bruno Rocha", "bruno@example.com", "Camaçari", "(71) 90000-0002", encoder.encode(senha));
-            Usuario camila = new Usuario("Camila Santos", "camila@example.com", "Lauro de Freitas", "(71) 90000-0003", encoder.encode(senha));
+            Usuario camila = new Usuario("Camila Santos", "camila@example.com", "Lauro de Freitas", "(71) 90000-0003", encoder.encode(senha)); //salvados em variaveis antes pq sao referenciados nos itens iniciais
             Usuario diego = new Usuario("Diego Almeida", "diego@example.com", "Salvador", "(71) 90000-0004", encoder.encode(senha));
             Usuario elisa = new Usuario("Elisa Costa", "elisa@example.com", "Simões Filho", "(71) 90000-0005", encoder.encode(senha));
-            usuarios.saveAll(List.of(amanda, bruno, camila, diego, elisa));
+            usuarios.saveAll(List.of(amanda, bruno, camila, diego,
+                    new Usuario("teste", "aaa@aaa.aaa", "Salvador", "(71) 98888-9999", encoder.encode("111222333")),
+                    elisa));
 
             var porCodigo = categorias.findAll().stream()
                     .collect(Collectors.toMap(Categoria::getCodigo, Function.identity()));
