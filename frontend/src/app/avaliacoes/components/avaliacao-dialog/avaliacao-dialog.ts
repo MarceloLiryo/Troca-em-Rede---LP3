@@ -5,9 +5,9 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSelectModule } from '@angular/material/select';
 import { finalize } from 'rxjs';
 
 import { SessaoService } from '../../../sessao/services/sessao-service';
@@ -29,9 +29,9 @@ export interface DadosAvaliacaoDialog {
     MatButtonModule,
     MatDialogModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
     MatProgressSpinnerModule,
-    MatSelectModule,
   ],
   templateUrl: './avaliacao-dialog.html',
   styleUrl: './avaliacao-dialog.scss',
@@ -45,7 +45,7 @@ export class AvaliacaoDialog {
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly notas = [5, 4, 3, 2, 1];
+  protected readonly notas = [1, 2, 3, 4, 5];
   protected readonly avaliacoes = signal<Avaliacao[]>([]);
   protected readonly carregando = signal(false);
   protected readonly enviando = signal(false);
