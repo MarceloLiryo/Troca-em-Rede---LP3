@@ -68,7 +68,7 @@ export class ItemForm {
     ),
     fotoUrl: this.formBuilder.nonNullable.control('', [
       Validators.maxLength(2048),
-      Validators.pattern(/^https?:\/\/[^/\s]+.*$/i),
+      Validators.pattern(/^(?:https?:\/\/[^/\s]+.*|\/imagens\/anuncios\/[a-z0-9-]+\.jpg)$/i),
     ]),
   });
 

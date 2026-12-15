@@ -121,7 +121,7 @@ Exemplo de um objeto da lista retornada.
 
 ## API de anúncios
 
-Entre como Amanda ou Bruno e abra **Meus anúncios**. Cada conta tem dois anúncios de teste no H2 e pode cadastrar outros.
+Entre como Amanda ou Bruno e abra **Meus anúncios**. Cada uma dessas contas começa com dois anúncios disponíveis e pode cadastrar outros.
 
 | Método e rota | Resultado |
 | --- | --- |
@@ -131,7 +131,7 @@ Entre como Amanda ou Bruno e abra **Meus anúncios**. Cada conta tem dois anúnc
 | `PUT /api/itens/{id}` | Edita um anúncio disponível do próprio usuário. |
 | `DELETE /api/itens/{id}` | Exclui um anúncio disponível e retorna `204`. |
 
-Exemplo de JSON para cadastrar ou editar. Consulte `GET /api/categorias` para obter o ID da categoria. A foto é opcional e, quando informada, deve usar uma URL HTTP ou HTTPS.
+Exemplo de JSON para cadastrar ou editar. Consulte `GET /api/categorias` para obter o ID da categoria. A foto é opcional. Use uma URL HTTP ou HTTPS ou o caminho de uma foto local, como `/imagens/anuncios/camera.jpg`.
 
 ```json
 {
@@ -253,9 +253,55 @@ Exemplo de corpo JSON para `POST /api/propostas/{id}/mensagens`:
 }
 ```
 
+## Demonstração no H2
+
+O perfil `demo` cria cinco categorias, cinco usuários, 15 anúncios, cinco propostas e cinco avaliações. Três trocas concluídas usam seis itens trocados. Uma proposta aceita mantém dois itens reservados. A proposta pendente de Elisa para Camila envolve dois dos sete anúncios disponíveis. Os cinco anúncios originais ficam livres para uma troca nova. As avaliações aparecem na reputação dos usuários.
+
+1. Inicie o backend e abra [o console H2](http://127.0.0.1:8080/h2-console/). Use o driver `org.h2.Driver`, a URL JDBC `jdbc:h2:mem:trocaemrede;IFEXISTS=TRUE`, o usuário `sa` e a senha em branco. A opção `IFEXISTS` evita criar outro banco por engano. O console aceita conexões locais no perfil de demonstração.
+2. Abra o Angular em uma janela normal e em uma janela privativa. Entre como Amanda na primeira e Bruno na segunda. Amanda oferece a câmera e os romances pela mochila de Bruno.
+3. Execute a consulta abaixo no console após o envio, após Bruno aceitar em **Propostas → Recebidas** e após um participante concluir a troca. Ela mostra uma linha por item ofertado na proposta mais recente.
+
+```sql
+SELECT p.id, p.status AS proposta, d.titulo AS desejado, d.status AS situacao_desejado,
+       o.titulo AS oferta, o.status AS situacao_oferta
+FROM propostas p
+JOIN itens d ON d.id = p.item_desejado_id
+JOIN proposta_itens_ofertados po ON po.proposta_id = p.id
+JOIN itens o ON o.id = po.item_id
+WHERE p.id = (SELECT MAX(id) FROM propostas)
+ORDER BY o.id;
+```
+
+| Ação | Proposta | Mochila, câmera e romances |
+| --- | --- | --- |
+| Enviar | PENDENTE | DISPONIVEL |
+| Aceitar | ACEITA | RESERVADO |
+| Concluir | CONCLUIDA | TROCADO |
+
+Reinicie o backend entre o roteiro da interface e a execução completa da coleção HTTP. Ambos usam os mesmos anúncios e a reinicialização recria a carga do H2 em memória.
+
+As fotos dos anúncios estão em `frontend/public/imagens/anuncios`. O Angular as serve localmente, inclusive durante a edição. As imagens vieram do [Unsplash](https://unsplash.com/license).
+
+<details>
+<summary>Originais das 15 fotografias</summary>
+
+[camera.jpg](https://images.unsplash.com/photo-1510127034890-ba27508e9f1c) · [romances.jpg](https://images.unsplash.com/photo-1495446815901-a7297e633e8d) · [fones.jpg](https://images.unsplash.com/photo-1505740420928-5e560c06d30e) · [mochila.jpg](https://images.unsplash.com/photo-1553062407-98eeb64c6a62) · [fotografia.jpg](https://images.unsplash.com/photo-1543002588-bfa74002ed7e) · [relogio.jpg](https://images.unsplash.com/photo-1524805444758-089113d48a6d) · [teclado.jpg](https://images.unsplash.com/photo-1587829741301-dc798b83add3) · [tenis.jpg](https://images.unsplash.com/photo-1542291026-7eec264c27ff) · [oculos.jpg](https://images.unsplash.com/photo-1511499767150-a48a237f0083) · [planta.jpg](https://images.unsplash.com/photo-1485955900006-10f4d324d411) · [caneca.jpg](https://images.unsplash.com/photo-1514228742587-6b1558fcca3d) · [bicicleta.jpg](https://images.unsplash.com/photo-1485965120184-e220f721d03e) · [vinil.jpg](https://images.unsplash.com/photo-1603048588665-791ca8aea617) · [bola.jpg](https://images.unsplash.com/photo-1579952363873-27f3bade9f55) · [poesia.jpg](https://images.unsplash.com/photo-1544947950-fa07a98d237f)
+
+</details>
+
 ## Coleção de requisições
 
-O arquivo [docs/api-troca-em-rede.http](docs/api-troca-em-rede.http) reúne requisições prontas (compatível com a extensão REST Client do VS Code) cobrindo todos os endpoints, incluindo o fluxo de sessão (`JSESSIONID`) e CSRF (`X-XSRF-TOKEN`).
+Abra [docs/api-troca-em-rede.http](docs/api-troca-em-rede.http) no REST Client do VS Code e execute as 47 requisições em ordem com **Send Request**. O arquivo aponta para o Spring em `127.0.0.1:8080`. Mantenha `rest-client.rememberCookiesForSubsequentRequests` ativo. O cliente guarda `JSESSIONID` e `XSRF-TOKEN`. Cada consulta de sessão fornece em `X-XSRF-TOKEN` o valor puro do cookie para as próximas escritas. Os pedidos nomeados recuperam os IDs criados e renovam o token após cada login.
+
+Para uma demonstração curta, parta de uma sessão anônima e execute os passos **11 a 13** para entrar como Amanda. Mostre o código HTTP e o campo `detail` das respostas seguintes.
+
+| Passo | Caso | Resposta esperada |
+| --- | --- | --- |
+| 14 | ID negativo | 400 · O ID deve ser positivo. |
+| 15 | Título vazio | 400 · Revise os campos informados. O campo `erros.titulo` indica o ajuste. |
+| 16 | Conversa de Elisa e Camila | 403 · Somente os participantes podem acessar as mensagens desta proposta. |
+| 17 | Anúncio inexistente | 404 · Anúncio não encontrado. |
+| 18 | Proposta pelo próprio anúncio | 409 · Escolha um anúncio de outra pessoa para propor a troca. |
 
 ## Verificar
 
