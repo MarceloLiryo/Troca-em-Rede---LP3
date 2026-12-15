@@ -27,6 +27,12 @@ html {
   box-sizing: border-box;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#categorias:target) {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   margin: 0;
   background: var(--fundo);
