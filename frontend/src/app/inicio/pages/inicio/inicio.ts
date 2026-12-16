@@ -10,6 +10,7 @@ import { catchError, interval, map, of, startWith, Subject, switchMap } from 'rx
 
 import { Categoria } from '../../../categorias/models/categoria';
 import { CategoriaService } from '../../../categorias/services/categoria-service';
+import { VideoAbertura } from '../../components/video-abertura/video-abertura';
 
 type EstadoCategorias =
   { tipo: 'carregando' } | { tipo: 'sucesso'; categorias: Categoria[] } | { tipo: 'erro' };
@@ -23,6 +24,7 @@ type EstadoCategorias =
     MatIconModule,
     MatProgressSpinnerModule,
     RouterLink,
+    VideoAbertura,
   ],
   templateUrl: './inicio.html',
   styleUrl: './inicio.scss',

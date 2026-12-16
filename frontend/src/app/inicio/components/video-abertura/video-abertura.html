@@ -1,0 +1,28 @@
+<button matButton="filled" class="botao-replay" type="button" (click)="reproduzir(false)">
+  <mat-icon fontSet="material-icons-outlined" aria-hidden="true">replay</mat-icon>
+  Rever vídeo
+</button>
+
+<dialog
+  #cartao
+  class="cartao-video"
+  aria-labelledby="titulo-video-abertura"
+  (close)="video.pause()"
+>
+  <header>
+    <h2 id="titulo-video-abertura">VAG Saiyajin</h2>
+    <button mat-icon-button type="button" aria-label="Fechar vídeo" (click)="cartao.close()">
+      <mat-icon fontSet="material-icons-outlined" aria-hidden="true">close</mat-icon>
+    </button>
+  </header>
+  <video
+    #video
+    src="videos/vag-saiyajin.mp4"
+    preload="none"
+    playsinline
+    controls
+    aria-label="Vídeo VAG Saiyajin"
+    (ended)="cartao.close()"
+    (error)="cartao.close()"
+  ></video>
+</dialog>

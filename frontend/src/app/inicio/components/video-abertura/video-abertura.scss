@@ -1,0 +1,54 @@
+@use '@angular/material' as mat;
+
+.botao-replay {
+  @include mat.button-overrides(
+    (
+      filled-container-color: #6625aa,
+      filled-label-text-color: #fff,
+    )
+  );
+
+  position: fixed;
+  z-index: 3;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  box-shadow: 0 0.25rem 1rem rgb(38 14 68 / 22%);
+}
+
+.cartao-video {
+  inline-size: min(46rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--borda);
+  border-radius: 1.25rem;
+  background: var(--superficie);
+  color: var(--verde-escuro);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 30%);
+
+  &::backdrop {
+    background: rgb(16 12 23 / 72%);
+  }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 1.75rem;
+    font-weight: 400;
+  }
+
+  video {
+    display: block;
+    inline-size: 100%;
+    max-block-size: 70dvh;
+    aspect-ratio: 16 / 9;
+    background: #000;
+  }
+}
