@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  signal,
   viewChild,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -21,6 +22,7 @@ let aberturaApresentada = false;
 export class VideoAbertura {
   private readonly cartao = viewChild.required<ElementRef<HTMLDialogElement>>('cartao');
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
+  protected readonly aguardandoClique = signal(false);
 
   constructor() {
     afterNextRender(() => {
@@ -38,17 +40,24 @@ export class VideoAbertura {
         // Sem acesso ao armazenamento, a marca em memória cobre a navegação na aba.
       }
 
-      this.reproduzir(true);
+      this.reproduzir();
     });
   }
 
-  protected reproduzir(silenciado: boolean): void {
+  protected reproduzir(): void {
+    const cartao = this.cartao().nativeElement;
     const video = this.video().nativeElement;
-    this.cartao().nativeElement.showModal();
-    video.currentTime = 0;
-    video.muted = silenciado;
-    void video.play().catch(() => {
-      // Se o navegador bloquear a reprodução, os controles do vídeo permitem iniciá-la.
+    if (!cartao.open) {
+      this.aguardandoClique.set(false);
+      cartao.showModal();
+      video.currentTime = 0;
+    }
+
+    video.muted = false;
+    void video.play().catch((erro: DOMException) => {
+      if (erro.name === 'NotAllowedError' && cartao.open) {
+        this.aguardandoClique.set(true);
+      }
     });
   }
 }

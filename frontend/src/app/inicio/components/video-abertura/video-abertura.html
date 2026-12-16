@@ -1,4 +1,4 @@
-<button matButton="filled" class="botao-replay" type="button" (click)="reproduzir(false)">
+<button matButton="filled" class="botao-replay" type="button" (click)="reproduzir()">
   <mat-icon fontSet="material-icons-outlined" aria-hidden="true">replay</mat-icon>
   Rever vídeo
 </button>
@@ -15,6 +15,14 @@
       <mat-icon fontSet="material-icons-outlined" aria-hidden="true">close</mat-icon>
     </button>
   </header>
+  @if (aguardandoClique()) {
+    <div class="acao-audio">
+      <button matButton="filled" type="button" (click)="reproduzir()">
+        <mat-icon fontSet="material-icons-outlined" aria-hidden="true">play_arrow</mat-icon>
+        Reproduzir com som
+      </button>
+    </div>
+  }
   <video
     #video
     src="videos/vag-saiyajin.mp4"
@@ -22,6 +30,7 @@
     playsinline
     controls
     aria-label="Vídeo VAG Saiyajin"
+    (play)="aguardandoClique.set(false)"
     (ended)="cartao.close()"
     (error)="cartao.close()"
   ></video>
