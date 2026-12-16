@@ -16,17 +16,27 @@
 }
 
 .cartao-video {
+  @include mat.button-overrides(
+    (
+      filled-container-color: #e1c2ff,
+      filled-label-text-color: #32104e,
+    )
+  );
+
   inline-size: min(46rem, calc(100% - 2rem));
   max-block-size: calc(100dvh - 2rem);
   padding: 0;
-  border: 1px solid var(--borda);
+  border: 1px solid #cf96ff;
   border-radius: 1.25rem;
-  background: var(--superficie);
-  color: var(--verde-escuro);
-  box-shadow: 0 1rem 3rem rgb(0 0 0 / 30%);
+  background: linear-gradient(125deg, #4b2170, #26113f 75%);
+  color: #f7edff;
+  box-shadow:
+    0 0 1rem rgb(220 168 255 / 72%),
+    0 0 3rem rgb(161 72 255 / 68%),
+    0 0 6rem rgb(112 24 220 / 50%);
 
   &::backdrop {
-    background: rgb(16 12 23 / 72%);
+    background: radial-gradient(ellipse at center, rgb(75 30 119 / 45%), rgb(14 6 26 / 88%) 80%);
   }
 
   header {
@@ -44,12 +54,35 @@
     font-weight: 400;
   }
 
+  button:focus-visible {
+    outline-color: #f7edff;
+  }
+
+  [mat-icon-button] {
+    color: inherit;
+  }
+
   video {
     display: block;
     inline-size: 100%;
     max-block-size: 70dvh;
     aspect-ratio: 16 / 9;
     background: #000;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cartao-video[open] {
+    animation: pulsar-aura 2.6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes pulsar-aura {
+  to {
+    box-shadow:
+      0 0 1.5rem rgb(232 187 255 / 88%),
+      0 0 4rem rgb(177 87 255 / 78%),
+      0 0 8rem rgb(142 45 255 / 62%);
   }
 }
 
