@@ -22,7 +22,7 @@ let aberturaApresentada = false;
 export class VideoAbertura {
   private readonly cartao = viewChild.required<ElementRef<HTMLDialogElement>>('cartao');
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
-  protected readonly aguardandoClique = signal(false);
+  protected readonly acaoAudio = signal<'ativar' | 'reproduzir' | null>(null);
 
   constructor() {
     afterNextRender(() => {
@@ -40,24 +40,44 @@ export class VideoAbertura {
         // Sem acesso ao armazenamento, a marca em memória cobre a navegação na aba.
       }
 
-      this.reproduzir();
+      void this.reproduzir(true);
     });
   }
 
-  protected reproduzir(): void {
+  protected async reproduzir(automatico = false): Promise<void> {
     const cartao = this.cartao().nativeElement;
     const video = this.video().nativeElement;
     if (!cartao.open) {
-      this.aguardandoClique.set(false);
       cartao.showModal();
-      video.currentTime = 0;
     }
 
+    this.acaoAudio.set(null);
+    video.currentTime = 0;
     video.muted = false;
-    void video.play().catch((erro: DOMException) => {
-      if (erro.name === 'NotAllowedError' && cartao.open) {
-        this.aguardandoClique.set(true);
+    try {
+      await video.play();
+    } catch (erro) {
+      if (!(erro instanceof DOMException) || erro.name !== 'NotAllowedError' || !cartao.open) {
+        return;
       }
-    });
+
+      if (automatico) {
+        video.muted = true;
+        try {
+          await video.play();
+          if (cartao.open && video.muted) {
+            this.acaoAudio.set('ativar');
+          }
+          return;
+        } catch {
+          if (!cartao.open || !video.muted) {
+            return;
+          }
+          video.muted = false;
+        }
+      }
+
+      this.acaoAudio.set('reproduzir');
+    }
   }
 }

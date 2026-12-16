@@ -15,11 +15,13 @@
       <mat-icon fontSet="material-icons-outlined" aria-hidden="true">close</mat-icon>
     </button>
   </header>
-  @if (aguardandoClique()) {
+  @if (acaoAudio(); as acao) {
     <div class="acao-audio">
       <button matButton="filled" type="button" (click)="reproduzir()">
-        <mat-icon fontSet="material-icons-outlined" aria-hidden="true">play_arrow</mat-icon>
-        Reproduzir com som
+        <mat-icon fontSet="material-icons-outlined" aria-hidden="true">
+          {{ acao === 'ativar' ? 'volume_up' : 'play_arrow' }}
+        </mat-icon>
+        {{ acao === 'ativar' ? 'Reiniciar com som' : 'Reproduzir com som' }}
       </button>
     </div>
   }
@@ -30,7 +32,8 @@
     playsinline
     controls
     aria-label="Vídeo VAG Saiyajin"
-    (play)="aguardandoClique.set(false)"
+    (play)="!video.muted && acaoAudio.set(null)"
+    (volumechange)="!video.muted && !video.paused && acaoAudio.set(null)"
     (ended)="cartao.close()"
     (error)="cartao.close()"
   ></video>
